@@ -806,6 +806,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // DMIC flat guide: auto-slug from the hub -> clean curated slug (TASKS #3)
+        source: '/our-videos/dmic-greater-noida-which-flat-to-buy-and-which-to-avoid-godr-PSkn_q5OFuE',
+        destination: '/our-videos/dmic-greater-noida-which-flat-to-buy',
+        permanent: true,
+      },
+      {
         source: '/blog/crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis',
         destination: '/blog/crc-peridona-jaypee-greens-review-noida',
         permanent: true,

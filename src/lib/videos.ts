@@ -31,6 +31,18 @@ export interface Video {
 
 export const videos: Video[] = [
   {
+    "slug": "dmic-greater-noida-which-flat-to-buy",
+    "title": "DMIC Greater Noida: Which Flat to Buy and Which to Avoid",
+    "description": "Which DMIC Greater Noida (IITGN) flat fits your budget? Godrej, Hero Homes and Puravankara compared, 1BHK to 3BHK, plus bigger-budget options.",
+    "youtubeId": "PSkn_q5OFuE",
+    "thumbnail": "https://img.youtube.com/vi/PSkn_q5OFuE/maxresdefault.jpg",
+    "publishedAt": "2026-11-06",
+    "duration": "PT16M42S",
+    "focusKeyword": "dmic greater noida flats",
+    "category": "Real Estate",
+    "views": "1K views"
+  },
+  {
     "slug": "rise-and-fall-of-supertech-twin-towers",
     "title": "Rise and Fall of Supertech: The Twin Tower Story",
     "description": "The full rise and fall of Supertech - the Noida Twin Tower story, RK Arora, Supernova, NBCC and the 50,000 families still waiting for their homes.",
