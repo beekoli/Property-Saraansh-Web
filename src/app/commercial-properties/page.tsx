@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CommercialProperties() {
-  const properties = await getPropertiesByTypeTerm(20, 75); // Commercial taxonomy term id
+  const properties = await getPropertiesByTypeTerm(100, 75); // Commercial taxonomy term id
 
   return (
     <div className="bg-brand-pale min-h-screen pt-24 pb-32">
