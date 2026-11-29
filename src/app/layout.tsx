@@ -7,6 +7,7 @@ import Script from "next/script";
 import { WhatsAppProvider } from "@/components/whatsapp/WhatsAppContext";
 import WhatsAppFloatingButton from "@/components/whatsapp/WhatsAppFloatingButton";
 import WhatsAppDeepLink from "@/components/whatsapp/WhatsAppDeepLink";
+import AdsClickConversions from "@/components/AdsClickConversions";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -158,6 +159,7 @@ export default function RootLayout({
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', 'G-8Q2JGP02QS');
+            gtag('config', 'AW-10828813008');
           `}
         </Script>
       </head>
@@ -181,6 +183,7 @@ export default function RootLayout({
           {/* One button and one click handler for the whole site. */}
           <WhatsAppFloatingButton />
           <WhatsAppDeepLink />
+          <AdsClickConversions />
         </WhatsAppProvider>
 
       </body>

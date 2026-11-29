@@ -16,6 +16,9 @@ import type { PropertyVideoCta } from '@/lib/propertyVideoCta';
 import WhatsAppIcon from "@/components/icons/WhatsAppIcon";
 import { waLink, waProjectLink, waTracking } from "@/lib/whatsapp";
 import { WhatsAppPageContext } from "@/components/whatsapp/WhatsAppContext";
+import { LeadHoneypot, useLeadGuard } from "@/components/LeadGuard";
+import { trackLeadSubmitted } from "@/lib/leadTracking";
+import { trackAdsConversion } from "@/lib/googleAds";
 
 const GOLD = "linear-gradient(115deg,#b8913c 0%,#d9b25e 55%,#c9a24b 100%)";
 const BRAND_GREEN = "#0B3038"; // site header button + footer color
@@ -56,6 +59,83 @@ function GoldBtn({ href, children, onClick }: { href?: string; children: ReactNo
   return href
     ? <a href={href} className={cls} style={{ background: BRAND_GREEN }} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener">{children}</a>
     : <button onClick={onClick} className={cls} style={{ background: BRAND_GREEN }}>{children}</button>;
+}
+
+const inputCls = "mb-2.5 w-full rounded-lg border border-[#e8ecf1] bg-[#fbfcfe] px-3 py-2.5 text-sm outline-none focus:border-[#c9a24b]";
+
+/**
+ * Project lead form. A submit saves the lead through /api/leads (Sheet, CRM,
+ * email) and, once it has reached at least one of them, sends the
+ * ps_lead_submitted dataLayer event and the page's Google Ads lead conversion.
+ * It then opens WhatsApp pre-filled, as before, plus the brochure if there is one.
+ * The save is not awaited: browsers only allow window.open inside the click,
+ * and this tab stays open, so the request still completes.
+ */
+function PropertyLeadForm({ p, wa, showContactLinks = false }: { p: Property; wa: string; showContactLinks?: boolean }) {
+  const { guardFields, honeypotRef } = useLeadGuard();
+  const [sent, setSent] = useState(false);
+
+  function submitLead(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") || "").trim();
+    const phone = String(fd.get("phone") || "").trim();
+    const buyerType = String(fd.get("buyer_type") || "");
+
+    fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        source: "Property Page Form",
+        name,
+        phone,
+        project: p.title,
+        type: buyerType,
+        message: `Asked for the brochure & price list on the ${p.title} page`,
+        ...guardFields(),
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (trackLeadSubmitted(data, "property_form")) trackAdsConversion("lead", p.slug);
+      })
+      .catch(() => {});
+
+    setSent(true);
+    const msg = `Hi, I am ${name} (${phone})${buyerType ? ", " + buyerType : ""}. I am interested in ${p.title}. Please share the brochure & price list.`;
+    window.open(waLink(msg), "_blank");
+    if (p.brochurePdf) window.open(p.brochurePdf, "_blank");
+  }
+
+  return (
+    <form onSubmit={submitLead} className="relative rounded-2xl border border-[#e8ecf1] bg-white p-5 shadow-sm">
+      <LeadHoneypot inputRef={honeypotRef} />
+      <h3 className="text-[16.5px] font-bold text-[#0f2137]">Interested in this project?</h3>
+      <p className="mb-3.5 mt-1 text-xs text-[#66788c]">Get price list, payment plan & site visit — free, no spam.</p>
+      <input name="name" required placeholder="Your Name" autoComplete="name" className={inputCls} />
+      <input name="phone" required type="tel" pattern="[0-9+ ]{10,15}" placeholder="Phone Number" autoComplete="tel" className={inputCls} />
+      <select name="buyer_type" defaultValue="" className={inputCls + " text-[#66788c]"}>
+        <option value="" disabled>I am a…</option>
+        <option>Home Buyer</option>
+        <option>Investor</option>
+        <option>NRI Buyer</option>
+      </select>
+      <button type="submit" disabled={sent} className="mt-1 w-full rounded-[10px] py-3 text-sm font-extrabold text-white shadow-[0_2px_10px_rgba(11,48,56,.35)] transition hover:brightness-125 disabled:opacity-80" style={{ background: BRAND_GREEN }}>
+        {sent ? "✓ Request sent" : "Get Brochure & Price List"}
+      </button>
+      {showContactLinks && (
+        <>
+          <a href={wa} target="_blank" rel="noopener" {...waTracking("project_cta", p.title)} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#25D366] py-3 text-center text-[13.5px] font-extrabold text-white transition hover:bg-[#1ebd59]"><WhatsAppIcon className="h-4 w-4" /> Get Details on WhatsApp</a>
+          <a href={`tel:${PHONE}`} className="mt-2.5 block w-full rounded-[10px] border-[1.5px] border-[#0f2137] py-3 text-center text-[13.5px] font-extrabold text-[#0f2137]">📞 {PHONE.replace("+91", "+91 ")}</a>
+        </>
+      )}
+      <p className="mt-2.5 text-center text-[11px] text-[#66788c]">{sent ? "Thank you. Our expert will call you back shortly." : "Our expert will call you back shortly"}</p>
+      {showContactLinks && (
+        <a href={wa} target="_blank" rel="noopener" {...waTracking("below_form", p.title)} className="mt-2 block text-center text-[11.5px] font-semibold text-[#128C7E] underline underline-offset-2 hover:text-[#0f6f63]">Or get the brochure instantly on WhatsApp</a>
+      )}
+    </form>
+  );
 }
 
 export default function PropertyDetail({
@@ -119,19 +199,6 @@ export default function PropertyDetail({
   const typeHref = p.type
     ? (p.type.toLowerCase().includes("commercial") ? "/commercial-properties" : "/residential-properties")
     : "";
-
-  // Lead form — until the forms/CRM setup is done, submissions open WhatsApp
-  // pre-filled with the visitor's details so no lead is lost.
-  // TODO: POST to lead API / CRM when forms are set up.
-  function submitLead(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const msg = `Hi, I am ${fd.get("name")} (${fd.get("phone")})${fd.get("buyer_type") ? ", " + fd.get("buyer_type") : ""}. I am interested in ${p.title}. Please share the brochure & price list.`;
-    window.open(waLink(msg), "_blank");
-    if (p.brochurePdf) window.open(p.brochurePdf, "_blank");
-  }
-
-  const inputCls = "mb-2.5 w-full rounded-lg border border-[#e8ecf1] bg-[#fbfcfe] px-3 py-2.5 text-sm outline-none focus:border-[#c9a24b]";
 
   return (
     <div className="bg-[#fafbfc] text-[#1c2733]">
@@ -248,6 +315,14 @@ export default function PropertyDetail({
             honest review is most worth offering. Renders nothing when we have
             not reviewed this project. */}
         <VideoReviewCard cta={videoCta} />
+
+        {/* ================= MOBILE LEAD FORM =================
+            Desktop has the sticky sidebar form; on phones the sidebar is
+            hidden, so the same form sits here, after the overview. The
+            bottom bar already carries WhatsApp and Call. */}
+        <section className="pt-9 lg:hidden">
+          <PropertyLeadForm p={p} wa={wa} />
+        </section>
 
         {/* ================= HIGHLIGHTS ================= */}
         {p.highlights.length > 0 && (
@@ -632,25 +707,7 @@ export default function PropertyDetail({
         {/* ================= DESKTOP STICKY LEAD FORM ================= */}
         <aside className="hidden lg:block">
           <div className="sticky top-[66px] pt-9">
-            <form onSubmit={submitLead} className="rounded-2xl border border-[#e8ecf1] bg-white p-5 shadow-sm">
-              <h3 className="text-[16.5px] font-bold text-[#0f2137]">Interested in this project?</h3>
-              <p className="mb-3.5 mt-1 text-xs text-[#66788c]">Get price list, payment plan & site visit — free, no spam.</p>
-              <input name="name" required placeholder="Your Name" className={inputCls} />
-              <input name="phone" required type="tel" pattern="[0-9+ ]{10,15}" placeholder="Phone Number" className={inputCls} />
-              <select name="buyer_type" defaultValue="" className={inputCls + " text-[#66788c]"}>
-                <option value="" disabled>I am a…</option>
-                <option>Home Buyer</option>
-                <option>Investor</option>
-                <option>NRI Buyer</option>
-              </select>
-              <button type="submit" className="mt-1 w-full rounded-[10px] py-3 text-sm font-extrabold text-white shadow-[0_2px_10px_rgba(11,48,56,.35)] transition hover:brightness-125" style={{ background: BRAND_GREEN }}>
-                Get Brochure & Price List
-              </button>
-              <a href={wa} target="_blank" rel="noopener" {...waTracking("project_cta", p.title)} className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[#25D366] py-3 text-center text-[13.5px] font-extrabold text-white transition hover:bg-[#1ebd59]"><WhatsAppIcon className="h-4 w-4" /> Get Details on WhatsApp</a>
-              <a href={`tel:${PHONE}`} className="mt-2.5 block w-full rounded-[10px] border-[1.5px] border-[#0f2137] py-3 text-center text-[13.5px] font-extrabold text-[#0f2137]">📞 {PHONE.replace("+91", "+91 ")}</a>
-              <p className="mt-2.5 text-center text-[11px] text-[#66788c]">Our expert will call you back shortly</p>
-              <a href={wa} target="_blank" rel="noopener" {...waTracking("below_form", p.title)} className="mt-2 block text-center text-[11.5px] font-semibold text-[#128C7E] underline underline-offset-2 hover:text-[#0f6f63]">Or get the brochure instantly on WhatsApp</a>
-            </form>
+            <PropertyLeadForm p={p} wa={wa} showContactLinks />
             {p.builder && (
               <div className="mt-4 rounded-2xl border border-[#e8ecf1] bg-white p-5 text-[13px] shadow-sm">
                 <div className="text-[15px] font-extrabold text-[#0f2137]">{p.builder}</div>

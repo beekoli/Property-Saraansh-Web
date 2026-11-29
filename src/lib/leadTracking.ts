@@ -13,9 +13,9 @@
  */
 export function trackLeadSubmitted(
   response: { loggedToSheet?: boolean; loggedToCRM?: boolean; emailed?: boolean } | null,
-  source: 'contact' | 'watch_sidebar' | 'new_launch_alert'
-): void {
-  if (!response || !(response.loggedToSheet || response.loggedToCRM || response.emailed)) return;
+  source: 'contact' | 'watch_sidebar' | 'new_launch_alert' | 'property_form'
+): boolean {
+  if (!response || !(response.loggedToSheet || response.loggedToCRM || response.emailed)) return false;
   try {
     const w = window as unknown as { dataLayer?: unknown[] };
     w.dataLayer = w.dataLayer || [];
@@ -23,4 +23,5 @@ export function trackLeadSubmitted(
   } catch {
     /* never let tracking break the form */
   }
+  return true;
 }
