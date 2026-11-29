@@ -12,9 +12,15 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
+/**
+ * Not prerendered at build time, same as /properties/[slug]. getBuilderBySlug
+ * now throws when WordPress is unreachable (so an outage is never cached as a
+ * 404), and ~60 builder pages hitting WordPress at once during a build is
+ * exactly when it fails. Each page renders on its first visit and is then
+ * cached and refreshed every `revalidate` seconds.
+ */
 export async function generateStaticParams() {
-  const builders = await getBuilders();
-  return builders.map((b) => ({ slug: b.slug }));
+  return [];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

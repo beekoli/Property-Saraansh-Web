@@ -10,6 +10,8 @@
  */
 
 import type { WPBuilderTerm, WPProperty } from "@/lib/wordpress";
+import { WP_TIMEOUT_MS } from "@/lib/wordpress";
+import { cache } from "react";
 import { formatReraDate } from "@/lib/formatDate";
 
 import { decodeHtml } from "@/lib/decodeHtml";
@@ -56,7 +58,11 @@ async function wpFetch(endpoint: string, attempts = 5): Promise<unknown> {
   for (let i = 0; i < attempts; i++) {
     try {
       const res = await withWpLimit(() =>
-        fetch(`${API}${endpoint}`, { next: { revalidate: 300 } })
+        fetch(`${API}${endpoint}`, {
+          next: { revalidate: 300 },
+          // A stuck request used to hold the page open for minutes; see WP_TIMEOUT_MS.
+          signal: AbortSignal.timeout(WP_TIMEOUT_MS),
+        })
       );
 
       // WordPress positively says it is not there — a real 404.
@@ -67,6 +73,9 @@ async function wpFetch(endpoint: string, attempts = 5): Promise<unknown> {
       lastErr = new Error(`WP responded ${res.status} for ${endpoint}`);
     } catch (err) {
       lastErr = err;
+      // A 10 s timeout means WordPress is stuck, not blipping: stop retrying so
+      // the visitor isn't kept waiting through all five attempts.
+      if (err instanceof Error && err.name === "TimeoutError") break;
     }
 
     if (i < attempts - 1) {
@@ -265,24 +274,22 @@ export async function getCities(): Promise<CityTerm[]> {
   }
 }
 
-export async function getCityBySlug(slug: string): Promise<CityTerm | null> {
+/**
+ * No try/catch on purpose: if WordPress can't be reached, wpFetch throws and
+ * the /property-in page keeps its last good copy. Returning null here turned
+ * an outage into a cached 404 for the whole city page.
+ */
+// cache(): generateMetadata and the page share one lookup per request.
+export const getCityBySlug = cache(async (slug: string): Promise<CityTerm | null> => {
   if (!slug) return null;
-  try {
-    const data = (await wpFetch(`/location?slug=${encodeURIComponent(slug)}&_fields=id,name,slug,count`)) as CityTerm[] | null;
-    return data && Array.isArray(data) && data.length > 0 ? data[0] : null;
-  } catch {
-    return null;
-  }
-}
+  const data = (await wpFetch(`/location?slug=${encodeURIComponent(slug)}&_fields=id,name,slug,count`)) as CityTerm[] | null;
+  return data && Array.isArray(data) && data.length > 0 ? data[0] : null;
+});
 
-/** Raw properties (with _embed) tagged with a given ps_location term id. */
+/** Raw properties (with _embed) tagged with a given ps_location term id. Throws on an outage (see getCityBySlug). */
 export async function getPropertiesInCity(termId: number, limit = 50): Promise<WPProperty[]> {
-  try {
-    const data = (await wpFetch(`/properties?_embed&per_page=${limit}&location=${termId}`)) as WPProperty[] | null;
-    return data && Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+  const data = (await wpFetch(`/properties?_embed&per_page=${limit}&location=${termId}`)) as WPProperty[] | null;
+  return data && Array.isArray(data) ? data : [];
 }
 
 export async function getProperty(slug: string): Promise<Property | null> {

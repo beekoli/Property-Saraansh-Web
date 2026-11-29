@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { decodeHtml } from '@/lib/decodeHtml';
 
 const API_URL = process.env.NEXT_PUBLIC_WORDPRESS_API_URL;
@@ -123,18 +124,58 @@ export async function getBuilders(): Promise<WPBuilderTerm[]> {
     : [];
 }
 
-export async function getBuilderBySlug(slug: string): Promise<WPBuilderTerm | null> {
-  const data = await fetchAPI(`/builder?slug=${slug}&_fields=id,name,slug,count,acf`);
+/**
+ * Like fetchAPI, but tells "WordPress is down or slow" apart from "WordPress
+ * answered". It retries a few times and then THROWS, instead of returning
+ * null. For a page whose existence depends on the answer, null meant
+ * notFound(), and Next cached that 404 like a real page: on 29 Nov 16 builder
+ * pages returned 404 during a crawl although their terms exist. Throwing
+ * keeps the last good copy on an ISR refresh, or gives a 5xx on a cold
+ * render, which Google retries rather than drops.
+ */
+async function fetchAPIStrict(endpoint: string, attempts = 3): Promise<unknown> {
+  if (!API_URL) return null;
+  let lastErr: unknown = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const res = await fetch(`${API_URL}${endpoint}`, {
+        next: { revalidate: 60 },
+        signal: AbortSignal.timeout(WP_TIMEOUT_MS),
+      });
+      if (res.ok) return JSON.parse(rewriteWordPressHost(await res.text()));
+      lastErr = new Error(`WP responded ${res.status} for ${endpoint}`);
+    } catch (err) {
+      lastErr = err;
+      // A 10 s timeout means WordPress is stuck, not blipping: retrying just
+      // keeps the visitor waiting another 10 s each time, so give up now.
+      if (err instanceof Error && err.name === 'TimeoutError') break;
+    }
+    if (i < attempts - 1) {
+      await new Promise((r) => setTimeout(r, 500 * Math.pow(3, i) + Math.random() * 300));
+    }
+  }
+  throw new WordPressUnavailableError(`${endpoint}: ${String(lastErr)}`);
+}
+
+/**
+ * Throws WordPressUnavailableError if WordPress can't be reached; null only
+ * when the term really doesn't exist. Wrapped in React cache() so
+ * generateMetadata and the page share one lookup per request (including a
+ * failed one) instead of each waiting through their own retries.
+ */
+export const getBuilderBySlug = cache(async (slug: string): Promise<WPBuilderTerm | null> => {
+  const data = await fetchAPIStrict(`/builder?slug=${encodeURIComponent(slug)}&_fields=id,name,slug,count,acf`);
   if (data && Array.isArray(data) && data.length > 0) {
     const b = data[0] as WPBuilderTerm;
     return { ...b, name: decodeHtml(b.name) };
   }
   return null;
-}
+});
 
+/** Throws if WordPress can't be reached, so an outage never caches an empty project list. */
 export async function getPropertiesByBuilder(termId: number, limit = 50): Promise<WPProperty[]> {
-  const data = await fetchAPI(`/properties?_embed&per_page=${limit}&builder=${termId}`);
-  return data && Array.isArray(data) && data.length > 0 ? data : [];
+  const data = await fetchAPIStrict(`/properties?_embed&per_page=${limit}&builder=${termId}`);
+  return data && Array.isArray(data) ? (data as WPProperty[]) : [];
 }
 
 // --- Video CPT Integration ---
@@ -216,6 +257,14 @@ function rewriteWordPressHost(rawText: string): string {
   return rawText.replace(hostRegex, frontendHost);
 }
 
+/**
+ * Per-request time limit for WordPress calls. Without one, a single stuck
+ * backend request held the whole page open — the 29 Nov crawl saw responses
+ * of 135 s and 182 s. With a limit, an expired ISR page that can't refresh in
+ * time keeps serving its last good copy instead of hanging.
+ */
+export const WP_TIMEOUT_MS = 10_000;
+
 async function fetchAPI(endpoint: string) {
   if (!API_URL) {
     return null;
@@ -223,6 +272,7 @@ async function fetchAPI(endpoint: string) {
   try {
     const res = await fetch(`${API_URL}${endpoint}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(WP_TIMEOUT_MS),
     });
     if (!res.ok) return null;
     return JSON.parse(rewriteWordPressHost(await res.text()));
@@ -268,6 +318,7 @@ async function fetchPostBySlugStrict(slug: string): Promise<WPPost | null> {
   try {
     res = await fetch(`${API_URL}/posts?_embed&slug=${slug}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(WP_TIMEOUT_MS),
     });
   } catch (err) {
     throw new WordPressUnavailableError(`request failed for slug "${slug}": ${String(err)}`);
@@ -329,6 +380,7 @@ async function fetchAPIWithMeta(
   try {
     const res = await fetch(`${API_URL}${endpoint}`, {
       next: { revalidate: 60 },
+      signal: AbortSignal.timeout(WP_TIMEOUT_MS),
     });
     if (!res.ok) return null;
 
