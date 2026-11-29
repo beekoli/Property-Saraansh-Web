@@ -257,6 +257,18 @@ const nextConfig: NextConfig = {
     // AVIF first, WebP second, original last. Next only emits a format the
     // requesting browser accepts, so this is safe for old clients.
     formats: ['image/avif', 'image/webp'],
+    // Keep optimised images for 31 days. Without this, Vercel keeps each one
+    // only as long as WordPress's max-age (7 days). After that the next
+    // visitor waits ~1.2s while the image is fetched from Hostinger and
+    // re-encoded; a cached image takes ~0.13s. Uploads never change in place
+    // (a new image gets a new filename), so a long cache is safe.
+    minimumCacheTTL: 2678400,
+    // Fewer widths means fewer copies of each image to optimise and keep
+    // warm. Next.js's defaults (8 device + 8 image sizes) include 750 and
+    // 3840, which nothing on the site needs: no layout is wider than 1920px
+    // CSS, and a 2048px hero still covers a retina laptop.
+    deviceSizes: [640, 828, 1080, 1200, 1920, 2048],
+    imageSizes: [32, 64, 96, 128, 256, 384],
     remotePatterns: [
       // YouTube thumbnails: maxresdefault is 1280x720 and the cards show it at
       // 378px wide, so the optimiser is the difference between ~1.4MB and a

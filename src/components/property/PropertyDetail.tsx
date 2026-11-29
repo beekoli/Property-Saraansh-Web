@@ -667,7 +667,7 @@ export default function PropertyDetail({
       {lightbox && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(8,18,30,.92)] p-6" onClick={() => setLightbox(null)} role="dialog" aria-label="Image preview">
           <div className="relative h-full w-full">
-            <Image src={lightbox.url} alt={lightbox.alt} fill sizes="100vw" className="rounded-lg object-contain" />
+            <Image src={lightbox.url} alt={lightbox.alt} fill sizes="100vw" className="rounded-lg bg-transparent object-contain" />
           </div>
           <button className="absolute right-5 top-5 text-3xl text-white" aria-label="Close">✕</button>
         </div>

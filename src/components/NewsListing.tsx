@@ -165,7 +165,7 @@ export default function NewsListing({
                       fill
                       priority
                       sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-contain transition-transform duration-700 group-hover:scale-105"
+                      className="bg-transparent object-contain transition-transform duration-700 group-hover:scale-105"
                     />
                     <div className="absolute top-4 left-4 bg-brand-primary text-white text-[10px] uppercase tracking-wider font-bold px-3 py-1 rounded-full shadow">
                       {getItemCategory(featuredPost)}

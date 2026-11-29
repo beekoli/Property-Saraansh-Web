@@ -118,6 +118,17 @@ section[id] {
    button on /properties uses text-brand-primary on a near-white background and was
    rendering white-on-white, i.e. invisible). */
 @layer base {
+  /* Placeholder for photos that are still loading. Below-the-fold images load
+     lazily, so until a photo arrives its box was simply empty and the photo
+     "popped in" late. A soft grey-blue fill makes the page look finished
+     straight away; the photo covers it once loaded. Only WordPress uploads
+     and YouTube thumbnails get it (always opaque photos), not the logo or
+     other transparent PNGs. :where() keeps specificity 0 and @layer base lets
+     any bg-* utility class override it. */
+  :where(img[src*="login.propertysaraansh.com"], img[src*="img.youtube.com"], img[src*="i.ytimg.com"]) {
+    background-color: #e6ebf1;
+  }
+
   a {
     color: var(--text-main);
     text-decoration: none;
