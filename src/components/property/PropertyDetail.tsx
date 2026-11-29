@@ -6,8 +6,9 @@
  * Client component (renders to HTML on the server too — SEO-safe).
  */
 
-import { useMemo, useState, type ReactNode, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ReactNode, type FormEvent } from "react";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import type { Img, Property } from "@/lib/property";
 import type { WPBuilderTerm } from "@/lib/wordpress";
 import VideoReviewCard from './VideoReviewCard';
@@ -69,6 +70,16 @@ export default function PropertyDetail({
   const [fpTab, setFpTab] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [lightbox, setLightbox] = useState<Img | null>(null);
+
+  // Esc closes the expanded image, and the page behind it stops scrolling while it is open.
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setLightbox(null); };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = prevOverflow; };
+  }, [lightbox]);
   const [galleryCount, setGalleryCount] = useState(6);
 
   // The video and the Saraansh Verdict now live on the watch page at
@@ -83,7 +94,7 @@ export default function PropertyDetail({
     const shown: Record<string, boolean> = {
       overview: true,
       highlights: p.highlights.length > 0,
-      layout: Boolean(p.masterPlan || p.sitePlan),
+      layout: Boolean(p.masterPlan),
       "floor-plans": p.floorPlans.length > 0,
       amenities: p.amenities.length > 0,
       price: p.priceList.length > 0,
@@ -253,21 +264,18 @@ export default function PropertyDetail({
         )}
 
         {/* ================= PROJECT LAYOUT ================= */}
-        {(p.masterPlan || p.sitePlan) && (
+        {p.masterPlan && (
           <section id="layout" className="scroll-mt-24 pt-9">
             <SectionHead eyebrow="Project Layout" title="Master Plan & Site Map" />
-            <div className="grid gap-4 md:grid-cols-2">
-              {[{ img: p.masterPlan, cap: "Master Layout" }, { img: p.sitePlan, cap: "Site Plan / Site Map" }]
-                .filter((x) => x.img).map(({ img, cap }) => (
-                <figure key={cap}>
-                  <button onClick={() => setLightbox(img!)} className="group relative block w-full overflow-hidden rounded-xl border border-[#e8ecf1]" aria-label={`Expand ${cap}`}>
-                    <Image src={img!.url} alt={img!.alt} width={img!.width ?? 900} height={img!.height ?? 600} sizes="(min-width: 1024px) 370px, (min-width: 768px) 50vw, 100vw" className="h-72 w-full object-cover transition group-hover:scale-[1.02]" />
-                    <span className="absolute bottom-3 right-3 rounded-2xl bg-[rgba(15,33,55,.85)] px-3 py-1.5 text-[11.5px] text-white">🔍 Click to Expand</span>
-                  </button>
-                  <figcaption className="mt-2 text-center text-[13px] text-[#66788c]">{cap}</figcaption>
-                </figure>
-              ))}
-            </div>
+            {/* One plan image per project (user, 29 Nov 2026): where both a master
+                layout and a site plan existed, the site plan was kept. */}
+            <figure>
+              <button onClick={() => setLightbox(p.masterPlan)} className="group relative block w-full overflow-hidden rounded-xl border border-[#e8ecf1] bg-white" aria-label="Expand Master / Site Plan">
+                <Image src={p.masterPlan.url} alt={p.masterPlan.alt} width={p.masterPlan.width ?? 1200} height={p.masterPlan.height ?? 800} sizes="(min-width: 1024px) 760px, 100vw" className="h-80 w-full object-contain transition group-hover:scale-[1.02] md:h-[28rem]" />
+                <span className="absolute bottom-3 right-3 rounded-2xl bg-[rgba(15,33,55,.85)] px-3 py-1.5 text-[11.5px] text-white">🔍 Click to Expand</span>
+              </button>
+              <figcaption className="mt-2 text-center text-[13px] text-[#66788c]">Master / Site Plan</figcaption>
+            </figure>
           </section>
         )}
 
@@ -664,13 +672,23 @@ export default function PropertyDetail({
       </div>
 
       {/* ================= LIGHTBOX ================= */}
-      {lightbox && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgba(8,18,30,.92)] p-6" onClick={() => setLightbox(null)} role="dialog" aria-label="Image preview">
+      {/* Portalled to <body>: inside <main> (a stacking context from its fade-in
+          animation) no z-index could lift it above the fixed navbar and the
+          WhatsApp bubble, which hid the Close button whenever the navbar showed. */}
+      {lightbox && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[rgba(8,18,30,.92)] p-6" onClick={() => setLightbox(null)} role="dialog" aria-label="Image preview">
           <div className="relative h-full w-full">
             <Image src={lightbox.url} alt={lightbox.alt} fill sizes="100vw" className="rounded-lg bg-transparent object-contain" />
           </div>
-          <button className="absolute right-5 top-5 text-3xl text-white" aria-label="Close">✕</button>
-        </div>
+          <button
+            onClick={(e) => { e.stopPropagation(); setLightbox(null); }}
+            className="absolute right-4 top-4 z-10 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-extrabold text-[#0f2137] shadow-lg hover:bg-[#f3e7d3]"
+            aria-label="Close image"
+          >
+            <span className="text-lg leading-none">✕</span> Close
+          </button>
+        </div>,
+        document.body
       )}
     </div>
   );

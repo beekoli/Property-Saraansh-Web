@@ -129,7 +129,6 @@ export interface Property {
   verdict: string;
   highlights: string[];
   masterPlan: Img | null;
-  sitePlan: Img | null;
   floorPlans: { title: string; description: string; image: Img | null; pdf: string }[];
   floorPlanNote: string;
   amenities: { icon: string; name: string; image: Img | null }[];
@@ -302,7 +301,7 @@ export async function getProperty(slug: string): Promise<Property | null> {
   const sectorTerm = psLocTerms.find((t: any) => !CITY_SLUGS.has(t.slug));
 
   const rawImgs: RawImg[] = [
-    a.master_plan, a.site_plan, a.logo_image,
+    a.master_plan, a.logo_image,
     ...(Array.isArray(a.gallery) ? a.gallery : []),
     ...(Array.isArray(a.floor_plans) ? a.floor_plans.map((f: any) => f.image) : []),
     ...(Array.isArray(a.amenities) ? a.amenities.map((m: any) => m.image) : []),
@@ -371,8 +370,7 @@ export async function getProperty(slug: string): Promise<Property | null> {
     youtubeId: ytId(a.youtube_url || "") || a.video_id || "",
     verdict: a.video_review_text || "",
     highlights,
-    masterPlan: toImg(a.master_plan, media, `${named} – master layout plan`),
-    sitePlan: toImg(a.site_plan, media, `${named} – site plan map`),
+    masterPlan: toImg(a.master_plan, media, `${named} – master / site plan`),
     floorPlans: (Array.isArray(a.floor_plans) ? a.floor_plans : []).map((f: any) => ({
       title: f.title || "", description: f.description || "",
       image: toImg(f.image, media, `${title} floor plan — ${f.title}`), pdf: f.pdf || "",
