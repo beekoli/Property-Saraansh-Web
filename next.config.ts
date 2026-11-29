@@ -824,6 +824,12 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        // RK Arora interview: auto-slug from the hub -> clean curated slug (TASKS #3)
+        source: '/our-videos/supertech-founder-rk-arora-speaks-will-you-ever-get-your-hom-Z2VVFpeU_Cg',
+        destination: '/our-videos/rk-arora-supertech-interview',
+        permanent: true,
+      },
+      {
         source: '/blog/crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis',
         destination: '/blog/crc-peridona-jaypee-greens-review-noida',
         permanent: true,

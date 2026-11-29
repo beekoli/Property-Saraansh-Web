@@ -31,6 +31,18 @@ export interface Video {
 
 export const videos: Video[] = [
   {
+    "slug": "rk-arora-supertech-interview",
+    "title": "Supertech Founder RK Arora: Full Interview",
+    "description": "Supertech founder RK Arora answers home buyers on the Twin Towers, Supernova, the insolvency and NBCC's role in 16 stalled projects. Full interview.",
+    "youtubeId": "Z2VVFpeU_Cg",
+    "thumbnail": "https://img.youtube.com/vi/Z2VVFpeU_Cg/maxresdefault.jpg",
+    "publishedAt": "2026-10-27",
+    "duration": "PT1H7M47S",
+    "focusKeyword": "rk arora full interview",
+    "category": "Real Estate",
+    "views": "1K views"
+  },
+  {
     "slug": "dmic-greater-noida-which-flat-to-buy",
     "title": "DMIC Greater Noida: Which Flat to Buy and Which to Avoid",
     "description": "Which DMIC Greater Noida (IITGN) flat fits your budget? Godrej, Hero Homes and Puravankara compared, 1BHK to 3BHK, plus bigger-budget options.",
