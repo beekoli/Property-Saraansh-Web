@@ -8,4 +8,6 @@ export const decodeHtml = (str = ""): string =>
     .replace(/&quot;|&#34;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
+    .replace(/&hellip;/g, "\u2026")
+    .replace(/&nbsp;/g, " ")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));

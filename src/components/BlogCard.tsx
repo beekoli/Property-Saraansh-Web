@@ -24,6 +24,9 @@ const decodeHtml = (str: string) =>
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&nbsp;/g, ' ')
+    // WordPress ends auto-excerpts with " [&hellip;]"; show a plain ellipsis.
+    .replace(/\s*\[&hellip;\]/g, '…')
+    .replace(/&hellip;/g, '…')
     .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(parseInt(n, 10)));
 

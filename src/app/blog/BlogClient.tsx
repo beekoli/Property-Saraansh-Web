@@ -27,7 +27,9 @@ const decodeHtml = (str: string) =>
     .replace(/&#8216;/g, '‘')
     .replace(/&#8217;/g, '’')
     .replace(/&#8220;/g, '“')
-    .replace(/&#8221;/g, '”');
+    .replace(/&#8221;/g, '”')
+    .replace(/\s*\[&hellip;\]/g, '…')
+    .replace(/&hellip;/g, '…');
 
 export default function BlogClient({
   initialBlogs,

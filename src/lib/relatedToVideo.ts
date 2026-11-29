@@ -1,4 +1,5 @@
 import { fetchSlim } from './wordpress';
+import { decodeHtml } from './decodeHtml';
 import { ytId } from './property';
 
 /**
@@ -47,14 +48,9 @@ export interface RelatedToVideo {
 /** WordPress returns titles HTML-encoded; the watch page renders plain text. */
 function plainTitle(raw: unknown): string {
   const s = typeof raw === 'string' ? raw : (raw as { rendered?: string })?.rendered || '';
-  return s
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&#8217;/g, '’')
-    .replace(/&#8211;/g, '–')
-    .replace(/<[^>]*>/g, '')
-    .trim();
+  // Shared decoder: it also handles &#038; (WordPress's encoding of "&"),
+  // which this used to miss, so "L&#038;T Green Reserve" showed literally.
+  return decodeHtml(s.replace(/<[^>]*>/g, '')).trim();
 }
 
 /**

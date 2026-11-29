@@ -35,7 +35,7 @@ const decodeHtml = (str: string) =>
 const titleCaseCat = (s: string) => s.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 function getPostCategory(post: { _embedded?: { 'wp:term'?: Array<Array<{ name: string }>> } }): string {
   const terms = post._embedded?.['wp:term']?.[0] || [];
-  const names = terms.map(t => t.name).filter(Boolean);
+  const names = terms.map(t => decodeHtml(t.name)).filter(Boolean);
   const specific = names.find(n => n.toLowerCase() !== 'blog') || names[0] || 'Insights';
   return titleCaseCat(specific);
 }
@@ -322,7 +322,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                           key={tag.id}
                           className="inline-block text-xs font-medium text-brand-ink/70 bg-brand-pale border border-brand-light/20 rounded-full px-3 py-1 hover:border-brand-accent/40 hover:text-brand-dark transition-colors duration-200"
                         >
-                          #{tag.name}
+                          #{decodeHtml(tag.name)}
                         </span>
                       ))}
                     </div>
