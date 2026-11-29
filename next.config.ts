@@ -25,11 +25,11 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/elie-saab-noida-or-jacob-co-noida':
     '/our-videos/elie-saab-jacob-co-vs-m3m-cullinan-noida',
   '/eldeco-7-peaks-residences-a-low-density-landmark-at-omicron-1a-greater-noida':
-    '/blog/eldeco-7-peaks-greater-noida-review',
+    '/properties/eldeco-7-peaks-residences',
   '/noida-real-estate-2026-why-dasnac-arc-fairfox-eon-m3m-the-cullinan-yamuna-expressway-plots-are-smart-buys':
     '/blog/noida-real-estate-2026-dasnac-arc-fairfox-eon',
   '/godrej-arden-review-the-honest-truth-about-price-location-competitors-in-sigma-3':
-    '/blog/godrej-arden-detailed-review-price-analysis-investment-potential-in-greater-noida',
+    '/properties/godrej-arden-sector-sigma-iii-greater-noida',
   '/commercial-real-estate-noida-builder-leased-or-self-lease':
     '/blog/commercial-property-in-noida-the-complete-guide',
   '/studio-apartments-in-noida-residential':
@@ -65,6 +65,11 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/blog/dmic-greater-noida-godrej-hero-puravankara': '/blog/dmic-greater-noida-investment',
   '/blog/hero-homes-noida-dmic-greater-noida': '/blog/dmic-greater-noida-investment',
   '/blog/puravankara-greater-noida-dmic': '/blog/dmic-greater-noida-investment',
+  // TASKS #1 consolidation pilot (29 Nov 2026): each project's blog review is
+  // merged into its project page, so the project has one URL in search.
+  '/blog/eldeco-7-peaks-greater-noida-review': '/properties/eldeco-7-peaks-residences',
+  '/blog/godrej-arden-detailed-review-price-analysis-investment-potential-in-greater-noida':
+    '/properties/godrej-arden-sector-sigma-iii-greater-noida',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
@@ -169,7 +174,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
     '/blog/noida-real-estate-slowdown-2026',
   '/noida-real-estate-market-slowdown-2026': '/blog/noida-real-estate-slowdown-2026',
   '/godrej-arden-detailed-review-price-analysis-investment-potential-in-greater-noida':
-    '/blog/godrej-arden-detailed-review-price-analysis-investment-potential-in-greater-noida',
+    '/properties/godrej-arden-sector-sigma-iii-greater-noida',
   '/yamuna-expressway-noida-who-should-invest-and-what-will-the-real-estate-market-look-like-by-2030':
     '/blog/yamuna-expressway-property-investment-2030',
   '/dasnac-yuva-studio-apartments-review':
@@ -362,7 +367,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/blog/eldeco-greater-noida-detailed-review-of-eldeco-7-peaks-residences-by-property-saraansh',
-        destination: '/blog/eldeco-7-peaks-greater-noida-review',
+        destination: '/properties/eldeco-7-peaks-residences',
         permanent: true,
       },
       {
