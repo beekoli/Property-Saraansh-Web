@@ -112,10 +112,6 @@ export interface Property {
   rera: string;
   launchDate: string;
   possessionDate: string;
-  /** Proposed completion date from the UP RERA registration, stored as YYYY-MM-DD. */
-  reraCompletionDate: string;
-  /** Proposed start of construction from the UP RERA registration, YYYY-MM-DD. */
-  reraStartDate: string;
   basePrice: string;
   priceDisplay: string;
   priceMin: number | null;
@@ -345,8 +341,6 @@ export async function getProperty(slug: string): Promise<Property | null> {
     rera: a.rera_number || "",
     launchDate: a.launch_date || "",
     possessionDate: a.possession_date || "",
-    reraCompletionDate: a.rera_completion_date || "",
-    reraStartDate: a.rera_start_date || "",
     basePrice: a.base_price || "",
     priceDisplay: a.price_display || a.price || "",
     priceMin: a.price_min_numeric ? Number(a.price_min_numeric) : null,
@@ -371,10 +365,6 @@ export async function getProperty(slug: string): Promise<Property | null> {
       // "RERA Received". A separate Launch tile would repeat the same value.
       ["RERA Received", formatReraDate(a.launch_date)],
       ["Possession", a.possession_date],
-      // The regulator's own date, shown beside our possession wording rather
-      // than replacing it — the two are different claims and a buyer benefits
-      // from seeing both.
-      ["RERA Completion", formatReraDate(a.rera_completion_date)],
       ["RERA No.", a.rera_number],
       ["Base Price", a.base_price],
     ] as [string, string | undefined][]).filter(([, v]) => v).map(([label, value]) => ({ label, value: value as string })),

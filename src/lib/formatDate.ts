@@ -15,7 +15,7 @@ const MONTH_NAMES = [
 /**
  * "2031-02-15" → "15 February 2031".
  *
- * `rera_completion_date` is written from the UP RERA portal in ISO form, which
+ * RERA dates (e.g. `launch_date`) can arrive from the UP RERA portal in ISO form, which
  * is unambiguous to store and unpleasant to read. Anything that is not a clean
  * ISO date is passed through untouched rather than guessed at — the field is
  * free text, so an editor can type something we have not anticipated, and a
