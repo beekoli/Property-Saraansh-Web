@@ -350,8 +350,13 @@ async function dedupNews() {
     newsCatId = await getCategoryId('news');
     if (!newsCatId) die('No "News" category found in WordPress. Create a category with slug "news" first.');
     try {
-      const rows = await wp(`/posts?categories=${newsCatId}&status=publish,draft,pending,future,private&per_page=100&_fields=id,title&context=edit`);
-      if (Array.isArray(rows)) for (const p of rows) existing.set(dedupKey(p.title?.rendered || ''), p.id);
+      // Read every page: WordPress returns at most 100 posts per request.
+      for (let page = 1; page <= 50; page++) {
+        const rows = await wp(`/posts?categories=${newsCatId}&status=publish,draft,pending,future,private&per_page=100&page=${page}&_fields=id,title&context=edit`);
+        if (!Array.isArray(rows) || !rows.length) break;
+        for (const p of rows) existing.set(dedupKey(p.title?.rendered || ''), p.id);
+        if (rows.length < 100) break;
+      }
       console.log(`   Found ${existing.size} existing News post(s) — will update matches in place, skip duplicates.\n`);
     } catch (e) { console.warn('   (could not preload existing posts: ' + e.message + ')\n'); }
   }

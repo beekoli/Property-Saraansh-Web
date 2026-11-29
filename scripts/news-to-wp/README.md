@@ -1,35 +1,31 @@
-# Daily News → WordPress drafts
+# News → WordPress (Property Saraansh)
 
-Turns each morning's Noida news shortlist into **draft** posts in the WordPress
-**News** category, each with a branded gold/teal cover image. You review the
-drafts in wp-admin and hit Publish — they appear on **/news** automatically.
+Turns a batch of written news stories into posts in the WordPress **News**
+category (plus the city column: Noida News / Pune News / Real Estate News), with
+tags, Rank Math SEO meta and a cover image. Posts appear on the site within ~60 s.
 
-## One-time setup
-1. Make sure `.env` in this folder has your real values (it's git-ignored):
+The full step-by-step workflow (writing, SEO fields, cover images, checks) is the
+`/news` skill: `.claude/skills/news/SKILL.md` in the workspace root.
+
+## One-time setup (done on the Mac, 2026-11-28)
+1. `.env` in this folder holds `WP_URL`, `WP_USERNAME`, `WP_APP_PASSWORD`
+   (git-ignored, never printed or committed).
+2. `npm ci` in this folder.
+
+## Each batch
+1. Save the stories as a new file `batches/YYYY-MM-DD-HHMM.md` (a ```json array —
+   see `today.example.md` for the fields). Don't overwrite `today.md`.
+2. From this folder:
    ```
-   WP_URL=https://login.propertysaraansh.com
-   WP_USERNAME=your-wp-username
-   WP_APP_PASSWORD=xxxx xxxx xxxx xxxx
+   node create-news-drafts.js batches/<file>.md --publish   # live (default choice)
+   node create-news-drafts.js batches/<file>.md             # drafts only
+   node create-news-drafts.js batches/<file>.md --dry-run   # covers only, posts nothing
    ```
-2. Make sure a category with slug **news** exists in WordPress.
-3. Node.js must be installed (you already have it for the website).
-
-## Each day
-1. Take the shortlist from your "Daily Noida Real Estate + Infra Update" task and
-   save it as **`today.md`** in this folder, in the format shown in
-   `today.example.md` (a JSON array, or Markdown with a ```json block).
-2. Double-click **`run-news-drafts.bat`** (first run installs dependencies).
-3. Open wp-admin → Posts → Drafts, review, and Publish the ones you want.
-
-## Options
-- Preview covers without posting anything:
-  `run-news-drafts.bat --dry-run`  (writes `preview-1.png`, `preview-2.png`, …)
-- Use a different input file:
-  `run-news-drafts.bat path\to\shortlist.md`
+3. Check the posts on www.propertysaraansh.com (see the skill's verify steps).
 
 ## Notes
-- Posts are always created as **drafts** — nothing goes live until you publish.
-- The cover image is set as the post's Featured Image, which the /news cards use.
-- If cover generation ever fails on a machine, the draft is still created (just
-  without a cover); you can add one in WordPress.
-- `.env` never leaves your PC and is excluded from git.
+- Duplicates: every existing News post (all pages, any status) is checked by title;
+  a match is updated in place instead of creating a second post.
+- Cover: `image_file` on an item (e.g. `images/<slug>.png`, a Nano Banana Pro image)
+  is used if present; otherwise a branded gold/teal cover is generated.
+- The `run-*.bat` files are from the old Windows PC and don't run on the Mac.
