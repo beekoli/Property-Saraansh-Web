@@ -24,7 +24,9 @@ export default function VideoReviewCard({ cta }: { cta: PropertyVideoCta | null 
     .join(' · ');
 
   return (
-    <section className="pt-9">
+    // id + scroll-mt match the other sections so the "Video Review" jump-nav
+    // link lands with the card clear of the sticky header.
+    <section id="video-review" className="scroll-mt-24 pt-9">
       <Link
         href={cta.href}
         aria-label={`Watch our review: ${cta.title}`}

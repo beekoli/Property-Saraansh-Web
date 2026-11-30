@@ -36,7 +36,7 @@ const FACT_ICONS: Record<string, string> = {
 };
 
 const SECTIONS = [
-  ["overview", "Overview"], ["highlights", "Highlights"],
+  ["overview", "Overview"], ["video-review", "Video Review"], ["highlights", "Highlights"],
   ["layout", "Layout"], ["floor-plans", "Floor Plans"], ["amenities", "Amenities"],
   ["price", "Price"], ["payment", "Payment Plan"], ["location", "Location"],
   ["gallery", "Gallery"], ["status", "Possession & Construction"], ["builder", "Builder"],
@@ -173,6 +173,8 @@ export default function PropertyDetail({
   const sections = useMemo(() => {
     const shown: Record<string, boolean> = {
       overview: true,
+      // Same guard as <VideoReviewCard>: it renders nothing without a cta.
+      "video-review": Boolean(videoCta),
       highlights: p.highlights.length > 0,
       layout: Boolean(p.masterPlan),
       "floor-plans": p.floorPlans.length > 0,
@@ -186,7 +188,7 @@ export default function PropertyDetail({
       builder: Boolean(builder),
     };
     return SECTIONS.filter(([id]) => shown[id]);
-  }, [p, builder]);
+  }, [p, builder, videoCta]);
 
   const wa = waProjectLink(p.title);
   const doneCount = p.timeline.filter((t) => t.done).length;
