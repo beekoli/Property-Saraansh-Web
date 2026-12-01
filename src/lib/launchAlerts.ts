@@ -20,6 +20,7 @@ export const CITIES = [
   { key: 'greater-noida', label: 'Greater Noida' },
   { key: 'greater-noida-west', label: 'Greater Noida West' },
   { key: 'yeida', label: 'YEIDA' },
+  { key: 'gurugram', label: 'Gurugram' },
 ] as const;
 
 export type CityKey = (typeof CITIES)[number]['key'];
