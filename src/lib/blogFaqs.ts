@@ -113,7 +113,7 @@ export const blogFAQs: Record<string, BlogFAQ[]> = {
     },
     {
       question: "What is the price of flats in CRC The Peridona?",
-      answer: "CRC The Peridona apartments start from approximately ₹13 Crore for 4 BHK units with a carpet area of around 5,500 sq ft. The 5 BHK and larger configurations are priced higher. Given the ultra-luxury positioning within the Jaypee Greens address, pricing reflects a significant premium over standard Noida Expressway projects. Always verify current pricing directly with the developer or an authorised channel partner."
+      answer: "CRC The Peridona is priced at about ₹35,000 per sq ft. 4 BHK units (4,950 to 6,000 sq ft) start from about ₹17 Crore, and the largest 5 BHK units (7,400 sq ft) are about ₹26 Crore. Given the ultra-luxury positioning within the Jaypee Greens address, pricing reflects a significant premium over standard Noida Expressway projects. Always verify current pricing directly with the developer or an authorised channel partner."
     },
     {
       question: "Is CRC The Peridona a good investment in 2025-26?",
@@ -137,7 +137,7 @@ export const blogFAQs: Record<string, BlogFAQ[]> = {
     },
     {
       question: "What floor plan configurations are available in CRC The Peridona?",
-      answer: "CRC The Peridona offers 4 BHK and 5 BHK configurations. The 4 BHK apartments cover approximately 5,500 sq ft of carpet area, making them among the largest in the category on the Noida Expressway. The 5 BHK units offer even larger living spaces with private lift lobbies, premium imported fittings, and expansive balconies with golf course or expressway views."
+      answer: "CRC The Peridona offers 4 BHK and 5 BHK configurations. The 4 BHK apartments range from 4,950 to 6,000 sq ft and the 5 BHK apartments from 6,400 to 7,400 sq ft, making them among the largest in the category on the Noida Expressway. The 5 BHK units offer even larger living spaces with private lift lobbies, premium imported fittings, and expansive balconies with golf course or expressway views."
     }
   ],
   "eldeco-7-peaks-greater-noida-review": [
