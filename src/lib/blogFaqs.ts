@@ -33,6 +33,42 @@ const yamunaExpressway2030FAQs: BlogFAQ[] = [
   }
 ];
 
+// CRC The Peridona review: facts match the property listing (WP #125), updated 2026-12-02.
+const crcPeridonaFAQs: BlogFAQ[] = [
+  {
+    question: "What is CRC The Peridona in Jaypee Greens?",
+    answer: "CRC The Peridona is an ultra-luxury residential project by CRC Group on the last land parcel inside the 452-acre Jaypee Greens township, Greater Noida. It has 341 residences (4 BHK and 5 BHK) across 7 towers of 43 floors, at about 50 homes per acre. Homes look onto the 18-hole Greg Norman golf course or the 60-acre nature reserve park, and the project has a 1.8 lakh sq ft clubhouse. RERA: UPRERAPRJ298067/05/2025."
+  },
+  {
+    question: "What is the price of flats in CRC The Peridona?",
+    answer: "CRC The Peridona is priced at about ₹35,000 per sq ft. 4 BHK units (4,950 to 6,000 sq ft) start from about ₹17 Crore, and the largest 5 BHK units (7,400 sq ft) are about ₹26 Crore. Sky Penthouse prices are on request. PLC, GST and other charges are extra, so always confirm current pricing with the developer before booking."
+  },
+  {
+    question: "Is CRC The Peridona a good investment in 2026?",
+    answer: "It suits long-term end-users and HNI buyers more than short-term investors. Its strengths are the irreplaceable last-parcel address inside a mature, low-density green township and a developer with a record of early delivery. At ₹17 Crore and above the resale buyer pool is small, so plan for a long holding period and check the RERA registration and the project collection account before investing."
+  },
+  {
+    question: "Where exactly is CRC The Peridona located?",
+    answer: "CRC The Peridona is at C1, Jaypee Greens, Greater Noida, near Pari Chowk where the Noida–Greater Noida Expressway meets Greater Noida. South Delhi is about 30 minutes away via the Noida Expressway, and the upcoming Jewar International Airport is within about 30 minutes' drive."
+  },
+  {
+    question: "What amenities are available at CRC The Peridona?",
+    answer: "The project has a 1.8 lakh sq ft clubhouse across three levels and a 75,500 sq ft sky rooftop deck connecting the towers. Listed amenities include a sky pool and bar, sky garden and jogging track, rooftop observatory deck, jazz bar, members' restaurant and private dining room, bowling alley, karaoke club, indoor flow ride and a padel court. The Jaypee Greens township adds the 18-hole Greg Norman golf course and the 60-acre nature reserve park."
+  },
+  {
+    question: "Who is the developer of CRC The Peridona and what is their track record?",
+    answer: "CRC The Peridona is developed by CRC Group, an NCR developer known for CRC Sublimis and CRC Joyous in Greater Noida West. Sublimis was delivered about two years ahead of schedule. Peridona is CRC's first ultra-luxury project, designed by Dubai-based architect Shaun Killa. Review the RERA registration and delivery history before booking."
+  },
+  {
+    question: "How does CRC The Peridona compare to other luxury projects nearby?",
+    answer: "Its closest comparisons are Gaur Legacy (the other ultra-luxury project inside Jaypee Greens), L&T Green Reserve and M3M Jacob & Co. In our review, Peridona leads on density, privacy (one home per floor in 5 of 7 towers), clubhouse scale and its golf course and nature park setting. It is also among the most expensive, at about ₹35,000 per sq ft."
+  },
+  {
+    question: "What floor plan configurations are available in CRC The Peridona?",
+    answer: "CRC The Peridona offers 4 BHK apartments from 4,950 to 6,000 sq ft and 5 BHK apartments from 6,400 to 7,400 sq ft, plus Sky Penthouses. Five of the seven towers have a single apartment per floor with a private lift lobby. Every home faces either the golf course or the nature reserve park."
+  }
+];
+
 export const blogFAQs: Record<string, BlogFAQ[]> = {
   "noida-real-estate-market-2026-slowdown-investment-opportunities-what-buyers-should-do": [
     {
@@ -106,40 +142,9 @@ export const blogFAQs: Record<string, BlogFAQ[]> = {
       answer: "First-time buyers should verify the builder's RERA registration, check for pending authority dues, visit the site physically, understand the difference between leasehold and freehold, factor in maintenance costs for high-rise societies, and research the sector's existing infrastructure rather than relying solely on brochures."
     }
   ],
-  "crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis": [
-    {
-      question: "What is CRC The Peridona in Jaypee Greens Noida?",
-      answer: "CRC The Peridona is an ultra-luxury residential project by CRC Group located in the Jaypee Greens township, Sector 128, Noida Expressway. It offers 4 BHK and 5 BHK premium apartments spread across 7 towers of 43 floors each. The project sits within the prestigious Jaypee Greens ecosystem, which includes an 18-hole PGA golf course, 5-star hotels, and a world-class clubhouse spanning 1.8 lakh square feet."
-    },
-    {
-      question: "What is the price of flats in CRC The Peridona?",
-      answer: "CRC The Peridona is priced at about ₹35,000 per sq ft. 4 BHK units (4,950 to 6,000 sq ft) start from about ₹17 Crore, and the largest 5 BHK units (7,400 sq ft) are about ₹26 Crore. Given the ultra-luxury positioning within the Jaypee Greens address, pricing reflects a significant premium over standard Noida Expressway projects. Always verify current pricing directly with the developer or an authorised channel partner."
-    },
-    {
-      question: "Is CRC The Peridona a good investment in 2025-26?",
-      answer: "CRC The Peridona is positioned as a long-term investment in the ultra-luxury segment of the Noida Expressway. Its location within Jaypee Greens — home to a PGA golf course, premium hotels, and established commercial zones — gives it strong addressal value. The Noida Expressway corridor has seen consistent appreciation, and supply in the true luxury segment (above ₹10 Cr) remains limited. However, buyers should conduct thorough RERA due diligence and assess their holding horizon before investing."
-    },
-    {
-      question: "Where exactly is CRC The Peridona located?",
-      answer: "CRC The Peridona is located in Sector 128, Noida Expressway, within the Jaypee Greens integrated township. It enjoys proximity to the Jaypee Greens golf course, DND Flyway, and key commercial hubs like Sector 135 and the IT corridor. The project is approximately 30-40 minutes from Connaught Place, Delhi, and well-connected to the upcoming Jewar International Airport via the Yamuna Expressway."
-    },
-    {
-      question: "What amenities are available at CRC The Peridona?",
-      answer: "CRC The Peridona residents get access to a 1.8 lakh sq ft clubhouse — one of the largest in the NCR — featuring swimming pools, a spa, gymnasium, sports courts, fine dining, and banquet halls. The Jaypee Greens township adds an 18-hole PGA-standard golf course, 5-star hotels, a hospital, and schools. Within the project, amenities include concierge services, smart home integration, EV charging, a sky lounge, and landscaped podiums."
-    },
-    {
-      question: "Who is the developer of CRC The Peridona and what is their track record?",
-      answer: "CRC The Peridona is developed by CRC Group, an NCR-based real estate developer known for previous projects like CRC Sublimis and CRC Joyous in Greater Noida West. With Peridona, CRC has entered the ultra-luxury segment for the first time, marking a significant shift in their product positioning. Buyers should review the developer's RERA registration and delivery history before making a booking decision."
-    },
-    {
-      question: "How does CRC The Peridona compare to other luxury projects on the Noida Expressway?",
-      answer: "Among luxury projects on the Noida Expressway, CRC The Peridona competes with Gaur Legacy (Sector 129), L&T Green Reserve (Sector 128), and ATS Knightsbridge. Peridona's key differentiator is its location inside the Jaypee Greens township, offering golf course access and 5-star hotel proximity. In terms of apartment size and pricing, it sits at the very top of the Noida luxury market, most comparable to ATS Knightsbridge."
-    },
-    {
-      question: "What floor plan configurations are available in CRC The Peridona?",
-      answer: "CRC The Peridona offers 4 BHK and 5 BHK configurations. The 4 BHK apartments range from 4,950 to 6,000 sq ft and the 5 BHK apartments from 6,400 to 7,400 sq ft, making them among the largest in the category on the Noida Expressway. The 5 BHK units offer even larger living spaces with private lift lobbies, premium imported fittings, and expansive balconies with golf course or expressway views."
-    }
-  ],
+  // CRC The Peridona review: keyed under the current slug and the old one (which now redirects).
+  "crc-peridona-jaypee-greens-review-noida": crcPeridonaFAQs,
+  "crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis": crcPeridonaFAQs,
   "eldeco-7-peaks-greater-noida-review": [
     {
       question: "What is Eldeco 7 Peaks Residences in Greater Noida?",
