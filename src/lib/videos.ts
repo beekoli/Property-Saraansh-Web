@@ -31,6 +31,18 @@ export interface Video {
 
 export const videos: Video[] = [
   {
+    "slug": "prestige-sector-150-noida",
+    "title": "Prestige Sector 150 Noida: Good Enough or Not? Which Unit to Buy",
+    "description": "Prestige is back in Sector 150. I map every upcoming project in the sector, then judge the 2020 Prestige plan on sizes, density, loading and price.",
+    "youtubeId": "oDTzJU7uarM",
+    "thumbnail": "https://img.youtube.com/vi/oDTzJU7uarM/sddefault.jpg",
+    "publishedAt": "2026-12-03",
+    "duration": "PT17M37S",
+    "focusKeyword": "prestige sector 150 noida price",
+    "category": "Real Estate",
+    "views": "0 views"
+  },
+  {
     "slug": "rk-arora-supertech-interview",
     "title": "Supertech Founder RK Arora: Full Interview",
     "description": "Supertech founder RK Arora answers home buyers on the Twin Towers, Supernova, the insolvency and NBCC's role in 16 stalled projects. Full interview.",
