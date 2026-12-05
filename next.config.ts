@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { NEWS_SLUG_REDIRECTS } from "./src/data/newsSlugRedirects";
 
 /**
  * Legacy WordPress URLs -> their closest equivalent on the current site.
@@ -256,7 +257,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
 
   // News article republished under a new slug.
   '/news/greater-noida-west-metro-gets-pib-green-light-8-4km-aqua-line-extension-approved':
-    '/news/greater-noida-west-metro-clears-pib-stage-7-5-km-aqua-line-link-5-new-stations-rs-1500-crore',
+    '/news/greater-noida-west-metro-aqua-line-pib-approval',
 
   // --- Shorts -------------------------------------------------------------
   '/our-shorts/eldeco-7-peaks-residences-3-4-bhk-at-omicron-1a-eldeco-greater-noida':
@@ -316,6 +317,12 @@ const nextConfig: NextConfig = {
       ...Object.entries(LEGACY_WORDPRESS_REDIRECTS).map(([source, destination]) => ({
         source,
         destination,
+        permanent: true,
+      })),
+      // Long headline-based news URLs -> short keyword slugs (see src/data/newsSlugRedirects.ts).
+      ...Object.entries(NEWS_SLUG_REDIRECTS).map(([from, to]) => ({
+        source: `/news/${from}`,
+        destination: `/news/${to}`,
         permanent: true,
       })),
       // WordPress archive and feed patterns still being crawled from the old site.
