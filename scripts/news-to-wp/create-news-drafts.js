@@ -70,6 +70,15 @@ function dedupKey(s) {
 }
 const slugify = (s) => sanitize(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
 
+// Short, keyword-led URL for a news post (SEO): the item's own "slug" if given,
+// else built from its focus keyword. Cut at a whole word, max 60 characters.
+function newsSlug(item) {
+  const raw = slugify(item.slug || item.focus_keyword || item.title).replace(/-+/g, '-');
+  if (raw.length <= 60) return raw;
+  const cut = raw.slice(0, 61);
+  return cut.slice(0, cut.lastIndexOf('-') > 20 ? cut.lastIndexOf('-') : 60);
+}
+
 // Trim to max chars at a word boundary (no half words in SERP titles/descriptions).
 function clipWords(s, max) {
   if (s.length <= max) return s;
@@ -412,7 +421,7 @@ async function dedupNews() {
     } else {
       try {
         const post = await wp('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: item.title, content: contentHtml, excerpt: sanitize(item.dek || ''), status: STATUS, ...(normalizeNewsDate(item.date) ? { date: normalizeNewsDate(item.date) } : {}) }) });
+          body: JSON.stringify({ title: item.title, slug: newsSlug(item), content: contentHtml, excerpt: sanitize(item.dek || ''), status: STATUS, ...(normalizeNewsDate(item.date) ? { date: normalizeNewsDate(item.date) } : {}) }) });
         postId = post.id; existing.set(key, postId);
         console.log(`    ✓ ${PUBLISH ? 'published' : 'draft'} #${postId} created`); created++;
       } catch (e) { console.error('    ✗ create failed: ' + e.message.slice(0, 200)); continue; }

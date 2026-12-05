@@ -166,6 +166,22 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/news/yeidas-new-yamuna-city-vision-firms-up-consultant-tender-closes-august-5-2':
     '/news/yeidas-new-yamuna-city-vision-firms-up-consultant-tender-closes-august-5',
 
+  // --- News slugs shortened (Dec 2026) ------------------------------------
+  // The news script used to build the URL from the full headline (100+ chars).
+  // These six posts were renamed in WordPress to short keyword slugs.
+  '/news/sbi-told-to-pay-over-rs-50-lakh-for-losing-a-retired-managers-property-papers-what-home-loan-borrowers-should-know':
+    '/news/sbi-lost-property-papers-rs-50-lakh-compensation',
+  '/news/no-complete-occupation-certificate-no-maintenance-charges-consumer-commission-orders-builder-to-refund-buyer-with-9-interest':
+    '/news/no-maintenance-charges-before-occupation-certificate',
+  '/news/yeida-hands-letters-of-intent-to-nine-companies-for-rs-4178-crore-of-factories-near-noida-airport':
+    '/news/yeida-lois-nine-companies-rs-4178-crore',
+  '/news/noida-authority-floats-rs-404-crore-tender-for-a-1-2-km-six-lane-flyover-linking-mahamaya-flyover-to-yamuna-pushta-road':
+    '/news/mahamaya-flyover-yamuna-pushta-road-rs-404-crore-tender',
+  '/news/yeida-to-lay-roads-sewers-and-power-in-industrial-sectors-near-noida-airport-so-allottees-can-take-possession':
+    '/news/yeida-roads-sewers-industrial-sectors-noida-airport',
+  '/news/dp-world-gets-the-174-acre-rail-linked-logistics-park-at-greater-noidas-kappa-2-next-to-the-dadri-freight-corridor-junction':
+    '/news/dp-world-logistics-park-greater-noida-kappa-2',
+
   // --- Still 404 in Search Console (Nov 2026 audit) ------------------------
   // Old root-level WordPress posts.
   '/commercial-property-in-noida-builder-lease-vs-self-lease-investment-guide':
