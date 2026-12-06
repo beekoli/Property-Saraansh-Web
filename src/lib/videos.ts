@@ -176,9 +176,9 @@ export const videos: Video[] = [
   },
   {
     "slug": "ace-new-launch-sector-150-noida",
-    "title": "ACE New Launch Sector 150 Noida | Parkway 2.O Full Review",
-    "description": "ACE's new Sector 150 Noida launch \u2014 the project everyone is calling ACE Parkway 2.O. Honest pre-launch review: 11 towers on 14.5 acres, 3 & 4 BHK sizes, expected pricing, launch timeline and who should buy.",
-    "content": "ACE's new launch in Sector 150 Noida — the project the market is already calling ACE Parkway 2.O — gets an honest pre-launch review from Property Saraansh. The project spans a low-density 14.5-acre parcel in Block B with 11 towers and roughly 800 units (about 55 units/acre), offering spacious 3 & 4 BHK homes of approximately 1,900 to 4,400 sq ft. Expected pricing is around ₹16,995 psqft BSP (≈₹18,500 all-inclusive), putting a 3 BHK near ₹3.5 Crore all-in, with RERA and allotment expected around 10 August 2026. With the Sports City registry ban lifted in January 2026, Sector 150 is Noida's least dense and most-watched Expressway corridor — and ACE Parkway (launched ~₹5,000 psqft, now ~₹16,000 psqft) is the track record behind the hype. All figures are tentative until RERA is granted, so verify before booking.",
+    "title": "ACE Arte New Launch Sector 150 Noida Full Review",
+    "description": "ACE Arte, ACE Group's new launch in Sector 150 Noida that the market called Parkway 2.O. Our honest review: 784 homes on 14.8 acres, 3 & 4 BHK sizes, the real all-in cost and who should buy.",
+    "content": "ACE Arte, ACE Group's new launch in Sector 150 Noida that the market first called ACE Parkway 2.O, gets an honest review from Property Saraansh. The project has 784 homes on about 14.8 acres (60,000.54 sq m) in Block B, about 53 homes per acre, with 3 & 4 BHK homes of about 1,900 to 4,400 sq ft and a clubhouse of about 50,000 sq ft. The pre-launch base price was about ₹16,995 per sq ft (about ₹18,500 all-in), putting a 3 BHK near ₹3.5 Crore. It is registered with UP-RERA as UPRERAPRJ528653/07/2026 and launched on 15 August 2026. Ask for the current price before you book, as pre-launch figures may have changed.",
     "youtubeId": "D930NGq_Wk8",
     "thumbnail": "https://i.ytimg.com/vi/D930NGq_Wk8/hqdefault.jpg",
     "publishedAt": "2026-07-10",

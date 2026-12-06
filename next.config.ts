@@ -78,6 +78,9 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   // impressions while the project page had none; the buying-guide blog duplicated it.
   '/blog/lt-green-reserve-noida-review': '/properties/lt-green-reserve-sector-128-noida',
   '/blog/lt-green-reserve-sector-128-buying-guide': '/properties/lt-green-reserve-sector-128-noida',
+  // Same pattern, 6 Dec 2026: the ACE Arte pre-launch blog took 324 of 366 "arte"
+  // impressions while the project page had none.
+  '/blog/ace-new-launch-sector-150-noida-review': '/properties/ace-arte-sector-150-noida',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
