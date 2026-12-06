@@ -443,12 +443,14 @@ export function buildSchemas(prop: Property) {
     ...(prop.builder ? { brand: { "@type": "Organization", name: prop.builder } } : {}),
   };
 
-  // Product is emitted for every listing so all projects are eligible for a
-  // Product rich result. The offers block is included only when the developer
-  // has actually published a price — we never assert a price we do not have.
+  // Product is emitted only when the developer has actually published a price.
+  // Google treats a Product without offers, review or aggregateRating as an
+  // invalid item ("Product snippets: 1 invalid item" in URL Inspection, seen on
+  // price-on-request listings in Dec 2026). We never assert a price or rating we
+  // do not have, so those listings rely on ApartmentComplex instead.
   const hasPrice = Boolean(prop.priceMin || prop.priceMax);
 
-  const product = {
+  const product = hasPrice ? {
     "@context": "https://schema.org",
     "@type": "Product",
     "@id": `${url}#product`,
@@ -478,7 +480,7 @@ export function buildSchemas(prop: Property) {
         url,
       },
     } : {}),
-  };
+  } : null;
 
   const faqPage = prop.faqs.length ? {
     "@context": "https://schema.org",
