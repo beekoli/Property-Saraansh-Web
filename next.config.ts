@@ -71,6 +71,9 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/blog/eldeco-7-peaks-greater-noida-review': '/properties/eldeco-7-peaks-residences',
   '/blog/godrej-arden-detailed-review-price-analysis-investment-potential-in-greater-noida':
     '/properties/godrej-arden-sector-sigma-iii-greater-noida',
+  // Same pattern, 6 Dec 2026: the Peridona blog took 459 of 535 Peridona
+  // impressions while the project page had 19.
+  '/blog/crc-peridona-jaypee-greens-review-noida': '/properties/crc-the-peridona',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
@@ -854,7 +857,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: '/blog/crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis',
-        destination: '/blog/crc-peridona-jaypee-greens-review-noida',
+        destination: '/properties/crc-the-peridona',
         permanent: true,
       },
       {

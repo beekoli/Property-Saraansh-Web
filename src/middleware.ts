@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 const REDIRECTS: Record<string, string> = {
   '/blog/crc-the-peridona-jaypee-greens-an-honest-review-investment-analysis':
-    '/blog/crc-peridona-jaypee-greens-review-noida',
+    '/properties/crc-the-peridona',
   '/our-videos/lt-green-reserve-sector-128-noida':
     '/our-videos/lt-green-reserve-sector-128-buying-guide',
   '/commercial-property-in-noida-the-complete-guide':
