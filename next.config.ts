@@ -20,7 +20,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
     '/our-videos/dasnac-yuva-sector-124-studio-apartments-review',
   '/noida-real-estate-reforms': '/our-videos/noida-property-market-reality',
   '/max-estates-105-noida-elevated-living-in-sector-105':
-    '/blog/max-estates-105-noida-complete-review',
+    '/properties/max-estates-105-sector-105-noida',
   '/experion-151-noida-full-project-breakdown-pricing-reality-check':
     '/blog/experion-saatori-sector-151-noida-review',
   '/elie-saab-noida-or-jacob-co-noida':
@@ -81,6 +81,9 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   // Same pattern, 6 Dec 2026: the ACE Arte pre-launch blog took 324 of 366 "arte"
   // impressions while the project page had none.
   '/blog/ace-new-launch-sector-150-noida-review': '/properties/ace-arte-sector-150-noida',
+  // Same pattern, 6 Dec 2026: the Max Estate 105 review blog took 880 of 940 "105"
+  // impressions while the project page had 41.
+  '/blog/max-estates-105-noida-complete-review': '/properties/max-estates-105-sector-105-noida',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
@@ -208,9 +211,9 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/noida-real-estate-2026-dasnac-arc-fairfox-eon':
     '/blog/noida-real-estate-2026-dasnac-arc-fairfox-eon',
   '/max-estate-105-noida-ultra-luxury-living-redefined-on-noida-expressway':
-    '/blog/max-estates-105-noida-complete-review',
+    '/properties/max-estates-105-sector-105-noida',
   '/max-estates-105-noida-full-review-price-layout-pros-cons-explained':
-    '/blog/max-estates-105-noida-complete-review',
+    '/properties/max-estates-105-sector-105-noida',
   '/lt-green-reserve-sector-128-noida-detailed-review-prices-payment-plan-best-units-investor-insights-2025':
     '/properties/lt-green-reserve-sector-128-noida',
   '/the-brutally-honest-truth-about-noida-real-estate-in-2026-scams-resale-deals-where-to-invest':
