@@ -44,7 +44,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/is-panvel-the-future-of-mumbais-3-0-real-estate':
     '/blog/panvel-real-estate-mumbai-3-investment-review',
   '/sobha-noida-extension-a-detailed-review':
-    '/blog/sobha-rivana-noida-extension-review',
+    '/properties/sobha-rivana-sector-1-greater-noida-west',
   '/sobha-greater-noida-vs-prestige-city-ghaziabad':
     '/our-videos/sobha-aurum-sector-36-vs-prestige-indirapuram',
   '/ace-the-nest-studio-smart-investment-or-overhyped-hype':
@@ -84,6 +84,9 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   // Same pattern, 6 Dec 2026: the Max Estate 105 review blog took 880 of 940 "105"
   // impressions while the project page had 41.
   '/blog/max-estates-105-noida-complete-review': '/properties/max-estates-105-sector-105-noida',
+  // Same pattern, 6 Dec 2026: the pre-RERA SOBHA Rivana review blog took 191 of 201
+  // "rivana" impressions while the project page had 5.
+  '/blog/sobha-rivana-noida-extension-review': '/properties/sobha-rivana-sector-1-greater-noida-west',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
