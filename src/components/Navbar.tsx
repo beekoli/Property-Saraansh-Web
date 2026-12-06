@@ -55,6 +55,18 @@ export default function Navbar() {
     setIsNewsDropdownOpen(false);
   };
 
+  // Close the mobile menu whenever the page changes (covers back/forward and
+  // any link that doesn't call closeMobileMenu itself).
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
+
+  // The bar hides itself while scrolling down. It must never do that while the
+  // mobile menu is open: a tiny finger drag during a tap used to slide the whole
+  // menu away and switch it to pointer-events-none, so links like "New Launches"
+  // stopped responding on phones.
+  const showNav = isVisible || isMobileMenuOpen;
+
   const isLightPage = mounted && (
     pathname === '/contact' ||
     pathname === '/commercial-properties' ||
@@ -65,9 +77,9 @@ export default function Navbar() {
   return (
     <nav
       className={`fixed top-0 w-full z-50 py-3 transition-all duration-500 transform ${
-        isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
+        showNav ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0 pointer-events-none'
       } ${
-        (isScrolled || isLightPage) ? 'bg-brand-dark border-b border-brand-light/20 shadow-lg' : 'bg-transparent'
+        (isScrolled || isLightPage || isMobileMenuOpen) ? 'bg-brand-dark border-b border-brand-light/20 shadow-lg' : 'bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -184,26 +196,27 @@ export default function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-brand-dark border-t border-brand-light/20 shadow-xl absolute w-full left-0">
+        <div className="md:hidden bg-brand-dark border-t border-brand-light/20 shadow-xl absolute w-full left-0 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
           <div className="px-4 pt-2 pb-6 space-y-1 flex flex-col">
             <Link href="/" onClick={closeMobileMenu} className="text-white hover:text-brand-accent block py-2 text-base font-medium">Home</Link>
             <Link href="/about-us" onClick={closeMobileMenu} className="text-white hover:text-brand-accent block py-2 text-base font-medium">About</Link>
             <Link href="/our-videos" onClick={closeMobileMenu} className="text-white hover:text-brand-accent block py-2 text-base font-medium">Our Videos</Link>
             <Link href="/our-shorts" onClick={closeMobileMenu} className="text-white hover:text-brand-accent block py-2 text-base font-medium">Shorts</Link>
 
+            <div className="text-white block py-2 text-base font-medium">Projects</div>
             <div className="pl-2 border-l border-brand-light/30 space-y-1">
-              <Link href="/new-launches" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">New Launches</Link>
-              <Link href="/properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">All Projects</Link>
-              <Link href="/commercial-properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Commercial Projects</Link>
-              <Link href="/residential-properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Residential Projects</Link>
-              <Link href="/builders" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Builders</Link>
+              <Link href="/new-launches" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">New Launches</Link>
+              <Link href="/properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">All Projects</Link>
+              <Link href="/commercial-properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Commercial Projects</Link>
+              <Link href="/residential-properties" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Residential Projects</Link>
+              <Link href="/builders" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Builders</Link>
             </div>
 
             <div className="text-white block py-2 text-base font-medium">News</div>
             <div className="pl-2 border-l border-brand-light/30 space-y-1">
-              <Link href="/noida-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Noida News</Link>
-              <Link href="/pune-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Pune News</Link>
-              <Link href="/real-estate-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-1 text-sm">Real Estate News</Link>
+              <Link href="/noida-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Noida News</Link>
+              <Link href="/pune-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Pune News</Link>
+              <Link href="/real-estate-news" onClick={closeMobileMenu} className="text-brand-pale hover:text-brand-accent block py-2 text-sm">Real Estate News</Link>
             </div>
 
             <Link href="/blog" onClick={closeMobileMenu} className="text-white hover:text-brand-accent block py-2 text-base font-medium">Blog</Link>
