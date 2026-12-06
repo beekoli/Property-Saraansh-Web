@@ -37,11 +37,11 @@ const yamunaExpressway2030FAQs: BlogFAQ[] = [
 const crcPeridonaFAQs: BlogFAQ[] = [
   {
     question: "What is CRC The Peridona in Jaypee Greens?",
-    answer: "CRC The Peridona is an ultra-luxury residential project by CRC Group on the last land parcel inside the 452-acre Jaypee Greens township, Greater Noida. It has 341 residences (4 BHK and 5 BHK) across 7 towers of 43 floors, at about 50 homes per acre. Homes look onto the 18-hole Greg Norman golf course or the 60-acre nature reserve park, and the project has a 1.8 lakh sq ft clubhouse. RERA: UPRERAPRJ298067/05/2025."
+    answer: "CRC The Peridona is an ultra-luxury residential project by CRC Group on the last land parcel inside the 452-acre Jaypee Greens township, Greater Noida. It has 341 residences (4, 4.5 and 5.5 BHK) across 7 towers of 43 floors, at about 50 homes per acre. Homes look onto the 18-hole Greg Norman golf course or the 60-acre nature reserve park, and the project has a 1.8 lakh sq ft clubhouse. RERA: UPRERAPRJ298067/05/2025."
   },
   {
     question: "What is the price of flats in CRC The Peridona?",
-    answer: "CRC The Peridona is priced at about ₹35,000 per sq ft. 4 BHK units (4,950 to 6,000 sq ft) start from about ₹17 Crore, and the largest 5 BHK units (7,400 sq ft) are about ₹26 Crore. Sky Penthouse prices are on request. PLC, GST and other charges are extra, so always confirm current pricing with the developer before booking."
+    answer: "CRC The Peridona is priced at about ₹35,000 per sq ft. 4.5 BHK homes (4,950 to 6,000 sq ft) start from about ₹17 Crore, and the largest 5.5 BHK homes (7,400 sq ft) are about ₹26 Crore. Sky Penthouse prices are on request. PLC, GST and other charges are extra, so always confirm current pricing with the developer before booking."
   },
   {
     question: "Is CRC The Peridona a good investment in 2026?",
@@ -65,7 +65,7 @@ const crcPeridonaFAQs: BlogFAQ[] = [
   },
   {
     question: "What floor plan configurations are available in CRC The Peridona?",
-    answer: "CRC The Peridona offers 4 BHK apartments from 4,950 to 6,000 sq ft and 5 BHK apartments from 6,400 to 7,400 sq ft, plus Sky Penthouses. Five of the seven towers have a single apartment per floor with a private lift lobby. Every home faces either the golf course or the nature reserve park."
+    answer: "CRC The Peridona offers 4, 4.5 and 5.5 BHK apartments from 4,950 sq ft: 4.5 BHK layouts of 4,950 to 6,000 sq ft and 5.5 BHK homes of 6,400 to 7,400 sq ft, plus Sky Penthouses. Five of the seven towers have a single apartment per floor with a private lift lobby. Every home faces either the golf course or the nature reserve park."
   }
 ];
 
