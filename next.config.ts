@@ -74,6 +74,10 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   // Same pattern, 6 Dec 2026: the Peridona blog took 459 of 535 Peridona
   // impressions while the project page had 19.
   '/blog/crc-peridona-jaypee-greens-review-noida': '/properties/crc-the-peridona',
+  // Same pattern, 6 Dec 2026: the L&T review blog took all 672 "green reserve"
+  // impressions while the project page had none; the buying-guide blog duplicated it.
+  '/blog/lt-green-reserve-noida-review': '/properties/lt-green-reserve-sector-128-noida',
+  '/blog/lt-green-reserve-sector-128-buying-guide': '/properties/lt-green-reserve-sector-128-noida',
 
   // --- Property pages (Houzez CPT lived at /property/) ---------------------
   '/property': '/properties',
@@ -89,8 +93,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
     '/blog/panvel-real-estate-mumbai-3-investment-review',
   '/property/godrej-evergreen-square-hinjewadi':
     '/our-videos/godrej-evergreen-square-hinjewadi-pune',
-  '/property/lt-green-reserve-sector-128-noida':
-    '/blog/lt-green-reserve-sector-128-buying-guide',
+  '/property/lt-green-reserve-sector-128-noida': '/properties/lt-green-reserve-sector-128-noida',
   '/property/the-prestige-city-indirapuram':
     '/blog/prestige-city-ghaziabad-4-month-update',
   '/property/dasnac-yuva-124': '/our-videos/dasnac-yuva-sector-124-studio-apartments-review',
@@ -206,7 +209,7 @@ const LEGACY_WORDPRESS_REDIRECTS: Record<string, string> = {
   '/max-estates-105-noida-full-review-price-layout-pros-cons-explained':
     '/blog/max-estates-105-noida-complete-review',
   '/lt-green-reserve-sector-128-noida-detailed-review-prices-payment-plan-best-units-investor-insights-2025':
-    '/blog/lt-green-reserve-sector-128-buying-guide',
+    '/properties/lt-green-reserve-sector-128-noida',
   '/the-brutally-honest-truth-about-noida-real-estate-in-2026-scams-resale-deals-where-to-invest':
     '/our-videos/noida-property-market-reality',
   '/real-estate-mein-badlaav-zaruri-hai-understanding-the-reality-of-the-noida-real-estate-market':
