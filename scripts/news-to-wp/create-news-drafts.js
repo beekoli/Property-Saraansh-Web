@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+import { submitIndexNow } from './indexnow.js'; // ping Bing & co. after a --publish run
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '.env') });
@@ -112,7 +113,6 @@ function cityCategoryName(item) {
 // story date pushed every new post outside that window. Use --backdate only for
 // old stories added late, where the listing order matters more.
 const BACKDATE = process.argv.includes('--backdate');
-const { submitIndexNow } = require('./indexnow'); // ping Bing & co. after a --publish run
 const liveUrls = [];
 // Backdate a post to the actual news date (only with --backdate).
 // Accepts "YYYY-MM-DD" (gets a default noon time) or a full ISO string.

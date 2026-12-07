@@ -52,9 +52,9 @@ async function allNewsUrls() {
   return urls;
 }
 
-module.exports = { submitIndexNow, INDEXNOW_KEY };
+export { submitIndexNow, INDEXNOW_KEY };
 
-if (require.main === module) {
+if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
   (async () => {
     const args = process.argv.slice(2);
     const urls = args.includes('--all-news')
