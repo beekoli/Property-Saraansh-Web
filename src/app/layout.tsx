@@ -106,6 +106,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="alternate" type="application/rss+xml" title="Property Saraansh — Real Estate News" href="/feed.xml" />
         {/* Anti-FOUC (flash of unstyled content).
             This inline <style> is parsed before the external stylesheet, so it is
             guaranteed to apply on the very first paint. It hides the main content

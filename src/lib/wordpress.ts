@@ -568,6 +568,27 @@ export async function getAllNewsForSitemap(): Promise<NewsSitemapEntry[]> {
   return all;
 }
 
+/** A News post as the RSS feed needs it (slim fields + featured image). */
+export interface NewsFeedEntry {
+  slug: string;
+  date?: string;
+  date_gmt?: string;
+  modified?: string;
+  title?: { rendered?: string };
+  excerpt?: { rendered?: string };
+  _embedded?: { 'wp:featuredmedia'?: Array<{ source_url?: string | string[]; mime_type?: string }> };
+}
+
+/** Latest News posts for /feed.xml — slim fields, featured image embedded (~230 KB for 50). */
+export async function getNewsForFeed(limit = 50): Promise<NewsFeedEntry[]> {
+  const newsCatId = await getNewsCategoryId();
+  if (!newsCatId) return [];
+  const data = await fetchAPI(
+    `/posts?per_page=${limit}&categories=${newsCatId}&orderby=date&order=desc&_embed=wp:featuredmedia&_fields=slug,date,date_gmt,modified,title,excerpt,_links.wp:featuredmedia,_embedded`
+  );
+  return Array.isArray(data) ? (data as NewsFeedEntry[]) : [];
+}
+
 /**
  * One page of the News feed, newest first. Mirrors getBlogsPage — /news was
  * capped at 24 items with no pagination, so older news articles had no inbound

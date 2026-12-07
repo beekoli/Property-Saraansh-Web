@@ -112,6 +112,8 @@ function cityCategoryName(item) {
 // story date pushed every new post outside that window. Use --backdate only for
 // old stories added late, where the listing order matters more.
 const BACKDATE = process.argv.includes('--backdate');
+const { submitIndexNow } = require('./indexnow'); // ping Bing & co. after a --publish run
+const liveUrls = [];
 // Backdate a post to the actual news date (only with --backdate).
 // Accepts "YYYY-MM-DD" (gets a default noon time) or a full ISO string.
 function normalizeNewsDate(d) {
@@ -419,8 +421,9 @@ async function dedupNews() {
         const upd = { title: item.title, content: contentHtml, excerpt: sanitize(item.dek || '') };
         if (BACKDATE && normalizeNewsDate(item.date)) upd.date = normalizeNewsDate(item.date);
         if (PUBLISH) upd.status = 'publish';
-        await wp(`/posts/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const updPost = await wp(`/posts/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(upd) });
+        if (PUBLISH && updPost && updPost.slug) liveUrls.push(`https://www.propertysaraansh.com/news/${updPost.slug}`);
         console.log(`    ↷ updated existing post #${postId} (clean text${PUBLISH ? ', published live' : ''})`); updated++;
       } catch (e) { console.warn('    ✗ update failed: ' + e.message.slice(0, 200)); continue; }
     } else {
@@ -428,6 +431,7 @@ async function dedupNews() {
         const post = await wp('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ title: item.title, slug: newsSlug(item), content: contentHtml, excerpt: sanitize(item.dek || ''), status: STATUS, ...(BACKDATE && normalizeNewsDate(item.date) ? { date: normalizeNewsDate(item.date) } : {}) }) });
         postId = post.id; existing.set(key, postId);
+        if (PUBLISH && post.slug) liveUrls.push(`https://www.propertysaraansh.com/news/${post.slug}`);
         console.log(`    ✓ ${PUBLISH ? 'published' : 'draft'} #${postId} created`); created++;
       } catch (e) { console.error('    ✗ create failed: ' + e.message.slice(0, 200)); continue; }
     }
@@ -467,6 +471,10 @@ async function dedupNews() {
   console.log(`\n✅ Done — ${created} created, ${updated} updated, ${skipped} duplicate(s) skipped.  [mode: ${PUBLISH ? 'PUBLISH LIVE' : 'draft'}]`);
   if (PUBLISH) {
     console.log('   These posts are now LIVE: https://www.propertysaraansh.com/news');
+    if (liveUrls.length) {
+      const r = await submitIndexNow([...liveUrls, 'https://www.propertysaraansh.com/noida-news', 'https://www.propertysaraansh.com/pune-news']);
+      console.log(r.ok ? `   IndexNow: told Bing & co. about ${r.count} URL(s)` : `   IndexNow ping failed (posts are still live): ${r.error}`);
+    }
     console.log(`   (all posts view: ${WP_URL.replace(/\/$/, '')}/wp-admin/edit.php?post_type=post)\n`);
   } else {
     console.log(`   Review & publish: ${WP_URL.replace(/\/$/, '')}/wp-admin/edit.php?post_status=draft&post_type=post`);
