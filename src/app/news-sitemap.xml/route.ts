@@ -1,4 +1,4 @@
-import { getLatestNews } from '@/lib/wordpress';
+import { getAllNewsForSitemap } from '@/lib/wordpress';
 import { FRONTEND_URL, wpDateToISO8601 } from '@/lib/seo';
 
 /**
@@ -22,7 +22,7 @@ export async function GET() {
   const cutoff = Date.now() - 48 * 60 * 60 * 1000;
   let items: string[] = [];
   try {
-    const news = await getLatestNews(100);
+    const news = (await getAllNewsForSitemap()).slice(0, 100);
     items = news
       .filter((n) => new Date(wpDateToISO8601(n.date_gmt, n.date)).getTime() >= cutoff)
       .map(
@@ -31,7 +31,7 @@ export async function GET() {
     <news:news>
       <news:publication><news:name>Property Saraansh</news:name><news:language>en</news:language></news:publication>
       <news:publication_date>${wpDateToISO8601(n.date_gmt, n.date)}</news:publication_date>
-      <news:title>${esc(n.title.rendered)}</news:title>
+      <news:title>${esc(n.title?.rendered ?? '')}</news:title>
     </news:news>
   </url>`
       );

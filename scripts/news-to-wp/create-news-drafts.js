@@ -107,7 +107,12 @@ function cityCategoryName(item) {
   return PUNE_RE.test(hay) ? 'Pune News' : 'Noida News';
 }
 
-// Backdate a post to the actual news date so listings sort newest-first.
+// Posts go live with the REAL publish time by default, so they appear in the
+// Google News sitemap (it only lists posts from the last 48 h). Backdating to the
+// story date pushed every new post outside that window. Use --backdate only for
+// old stories added late, where the listing order matters more.
+const BACKDATE = process.argv.includes('--backdate');
+// Backdate a post to the actual news date (only with --backdate).
 // Accepts "YYYY-MM-DD" (gets a default noon time) or a full ISO string.
 function normalizeNewsDate(d) {
   if (!d) return undefined;
@@ -412,7 +417,7 @@ async function dedupNews() {
     if (postId) {
       try {
         const upd = { title: item.title, content: contentHtml, excerpt: sanitize(item.dek || '') };
-        if (normalizeNewsDate(item.date)) upd.date = normalizeNewsDate(item.date);
+        if (BACKDATE && normalizeNewsDate(item.date)) upd.date = normalizeNewsDate(item.date);
         if (PUBLISH) upd.status = 'publish';
         await wp(`/posts/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(upd) });
@@ -421,7 +426,7 @@ async function dedupNews() {
     } else {
       try {
         const post = await wp('/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ title: item.title, slug: newsSlug(item), content: contentHtml, excerpt: sanitize(item.dek || ''), status: STATUS, ...(normalizeNewsDate(item.date) ? { date: normalizeNewsDate(item.date) } : {}) }) });
+          body: JSON.stringify({ title: item.title, slug: newsSlug(item), content: contentHtml, excerpt: sanitize(item.dek || ''), status: STATUS, ...(BACKDATE && normalizeNewsDate(item.date) ? { date: normalizeNewsDate(item.date) } : {}) }) });
         postId = post.id; existing.set(key, postId);
         console.log(`    ✓ ${PUBLISH ? 'published' : 'draft'} #${postId} created`); created++;
       } catch (e) { console.error('    ✗ create failed: ' + e.message.slice(0, 200)); continue; }

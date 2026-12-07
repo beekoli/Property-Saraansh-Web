@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getLatestBlogs, getLatestNews, getProperties, getBuilders } from '@/lib/wordpress';
+import { getLatestBlogs, getAllNewsForSitemap, getProperties, getBuilders } from '@/lib/wordpress';
 import { getCities } from '@/lib/property';
 import { videos } from '@/lib/videos';
 
@@ -130,7 +130,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 3b. Dynamic News Routes
   let newsRoutes: MetadataRoute.Sitemap = [];
   try {
-    const news = await getLatestNews(100);
+    // All news posts, not just the newest 100 (older ones had dropped out).
+    const news = await getAllNewsForSitemap();
     newsRoutes = news.map((item) => ({
       url: `${baseUrl}/news/${item.slug}`,
       lastModified: resolveLastModified(item),

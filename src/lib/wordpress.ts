@@ -538,6 +538,36 @@ export async function getLatestNews(limit = 20): Promise<WPPost[]> {
   return data && data.length > 0 ? data : MOCK_NEWS.slice(0, limit);
 }
 
+/** Slim News entry for the sitemaps: only what a sitemap row needs. */
+export interface NewsSitemapEntry {
+  slug: string;
+  date?: string;
+  date_gmt?: string;
+  modified?: string;
+  title?: { rendered?: string };
+}
+
+/**
+ * EVERY News post (all pages of 100), slim fields only, newest first.
+ * The sitemap used getLatestNews(100), so posts older than the newest 100
+ * silently dropped out of it. Slim _fields keep each page small enough for
+ * the Next data cache (the _embed payload is not).
+ */
+export async function getAllNewsForSitemap(): Promise<NewsSitemapEntry[]> {
+  const newsCatId = await getNewsCategoryId();
+  if (!newsCatId) return [];
+  const all: NewsSitemapEntry[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const data = await fetchAPI(
+      `/posts?per_page=100&page=${page}&categories=${newsCatId}&orderby=date&order=desc&_fields=slug,date,date_gmt,modified,title`
+    );
+    if (!Array.isArray(data) || data.length === 0) break;
+    all.push(...(data as NewsSitemapEntry[]));
+    if (data.length < 100) break;
+  }
+  return all;
+}
+
 /**
  * One page of the News feed, newest first. Mirrors getBlogsPage — /news was
  * capped at 24 items with no pagination, so older news articles had no inbound
