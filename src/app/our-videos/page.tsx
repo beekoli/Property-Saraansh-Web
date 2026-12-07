@@ -3,6 +3,8 @@ import { getChannelStats } from '@/lib/youtube';
 import { getVideosWithRealtimeStats } from '@/lib/videos';
 import { getLatestLongVideos } from '@/lib/latestLongVideos';
 import { getManagedPage, preferWP } from '@/lib/managedContent';
+import { getBuilders } from '@/lib/wordpress';
+import { EXTRA_VIDEO_BUILDERS } from '@/lib/videoFilters';
 import VideosClient from './VideosClient';
 import { buildPageMetadata } from '@/lib/seo';
 
@@ -35,13 +37,14 @@ const formatDuration = (duration: string) =>
   duration.replace('PT', '').replace('H', ' Hrs ').replace('M', ' Mins ').replace('S', ' Secs');
 
 export default async function OurVideos() {
-  const [stats, videos, latest, managed] = await Promise.all([
+  const [stats, videos, latest, managed, builders] = await Promise.all([
     getChannelStats(),
     getVideosWithRealtimeStats(),
     // Newest uploads straight from the channel. Long-form only — see
     // src/lib/latestLongVideos.ts for how Shorts are excluded.
     getLatestLongVideos(15),
     getManagedPage(WP_PAGE_SLUG),
+    getBuilders(),
   ]);
 
   // Exclude Shorts from the long videos directory page
@@ -64,6 +67,7 @@ export default async function OurVideos() {
     duration: formatDuration(v.duration),
     category: v.category,
     views: v.views,
+    viewCount: v.viewCount,
     slug: v.slug,
   }));
 
@@ -73,6 +77,7 @@ export default async function OurVideos() {
       stats={stats}
       heading={preferWP(managed?.heading, DEFAULT_HEADING)}
       intro={preferWP(managed?.intro, DEFAULT_INTRO)}
+      builderNames={[...builders.map((b) => b.name), ...EXTRA_VIDEO_BUILDERS]}
     />
   );
 }

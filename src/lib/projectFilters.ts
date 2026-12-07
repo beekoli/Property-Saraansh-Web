@@ -258,8 +258,17 @@ export function matchesQuery(f: ProjectFacts, query: string): boolean {
   }
   q = q.replace(/\bsector\s*[a-z0-9]+/g, ' ');
 
-  const words = f.haystack.split(' ');
-  const compact = f.haystack.replace(/\s/g, '');
+  return matchesWords(f.haystack, q);
+}
+
+/**
+ * Word-by-word match of an already-normalised query against normalised text:
+ * each typed word must start a word in the text, or (4+ letters) appear inside
+ * it or be one typo away. Shared with the video search.
+ */
+export function matchesWords(haystack: string, q: string): boolean {
+  const words = haystack.split(' ');
+  const compact = haystack.replace(/\s/g, '');
   return q
     .split(' ')
     .filter(Boolean)

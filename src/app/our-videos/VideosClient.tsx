@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import VideoFilterBar, { useVideoFilters } from '@/components/VideoFilterBar';
+import { prettyDate } from '@/lib/videoFilters';
 interface ClientVideo {
   id: string;
   title: string;
@@ -12,6 +14,7 @@ interface ClientVideo {
   duration: string;
   category: string;
   views: string;
+  viewCount?: number;
   slug: string;
   // Set for auto-fetched YouTube uploads that don't have an internal detail
   // page yet — the card links straight to YouTube instead of /our-videos/[slug].
@@ -48,10 +51,12 @@ interface Props {
    */
   heading: string;
   intro: string;
+  /** WordPress builder names, used to tag videos by builder. */
+  builderNames: string[];
 }
 
-export default function VideosClient({ initialVideos, stats, heading, intro }: Props) {
-  const [visibleCount, setVisibleCount] = useState(9);
+export default function VideosClient({ initialVideos, stats, heading, intro, builderNames }: Props) {
+  const filters = useVideoFilters(initialVideos, builderNames, { pageSize: 9, withDuration: true });
 
   return (
     <div className="min-h-screen bg-brand-pale flex flex-col">
@@ -111,6 +116,17 @@ export default function VideosClient({ initialVideos, stats, heading, intro }: P
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
+        <VideoFilterBar filters={filters} noun="videos" withDuration />
+
+        {initialVideos.length > 0 && filters.matchedCount === 0 && (
+          <div className="text-center py-12 text-brand-ink/60">
+            <p className="text-lg mb-4">No videos match your search. Try fewer words or remove a filter.</p>
+            <button type="button" onClick={filters.clearAll} className="btn-primary px-6 py-2.5 rounded text-sm">
+              Clear all filters
+            </button>
+          </div>
+        )}
+
         {/* Video Grid */}
         {initialVideos.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -122,11 +138,11 @@ export default function VideosClient({ initialVideos, stats, heading, intro }: P
               discoverable via the sitemap alone. Thumbnails are lazy-loaded, so
               rendering the full list costs nothing up front.
             */}
-            {initialVideos.map((video, index) => (
+            {filters.ordered.map(({ video, shown }) => (
               <div 
                 key={video.id} 
                 className={`group bg-white rounded-xl overflow-hidden border border-brand-pale hover:shadow-xl transition-all duration-300 flex-col h-full relative ${
-                  index >= visibleCount ? 'hidden' : 'flex'
+                  shown ? 'flex' : 'hidden'
                 }`}
               >
                 {/* Thumbnail Container */}
@@ -168,7 +184,7 @@ export default function VideosClient({ initialVideos, stats, heading, intro }: P
                       <svg className="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
-                      {video.publishedAt}
+                      {prettyDate(video.publishedAt)}
                     </span>
                     <span>{video.views}</span>
                   </div>
@@ -183,10 +199,10 @@ export default function VideosClient({ initialVideos, stats, heading, intro }: P
         )}
 
         {/* Load More Button */}
-        {visibleCount < initialVideos.length && (
+        {filters.hasMore && (
           <div className="text-center mt-16">
             <button 
-              onClick={() => setVisibleCount(prev => prev + 9)}
+              onClick={filters.loadMore}
               className="btn-primary inline-block font-bold transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Load More Videos

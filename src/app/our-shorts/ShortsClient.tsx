@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import VideoFilterBar, { useVideoFilters } from '@/components/VideoFilterBar';
+import { prettyDate } from '@/lib/videoFilters';
 interface ClientVideo {
   id: string;
   title: string;
@@ -12,6 +13,7 @@ interface ClientVideo {
   duration: string;
   category: string;
   views: string;
+  viewCount?: number;
   slug: string;
 }
 
@@ -21,10 +23,12 @@ interface Props {
     subscriberCount: string;
     videoCount: string;
   };
+  /** WordPress builder names, used to tag shorts by builder. */
+  builderNames: string[];
 }
 
-export default function ShortsClient({ initialVideos, stats }: Props) {
-  const [visibleCount, setVisibleCount] = useState(12); // Display 12 shorts initially
+export default function ShortsClient({ initialVideos, stats, builderNames }: Props) {
+  const filters = useVideoFilters(initialVideos, builderNames, { pageSize: 12, withDuration: false });
 
   return (
     <div className="min-h-screen bg-brand-pale flex flex-col pt-0">
@@ -84,16 +88,27 @@ export default function ShortsClient({ initialVideos, stats }: Props) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
+        <VideoFilterBar filters={filters} noun="shorts" withDuration={false} />
+
+        {initialVideos.length > 0 && filters.matchedCount === 0 && (
+          <div className="text-center py-12 text-brand-ink/60">
+            <p className="text-lg mb-4">No shorts match your search. Try fewer words or remove a filter.</p>
+            <button type="button" onClick={filters.clearAll} className="btn-primary px-6 py-2.5 rounded text-sm">
+              Clear all filters
+            </button>
+          </div>
+        )}
+
         {/* Shorts Grid */}
         {initialVideos.length > 0 ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
             {/* Same reasoning as /our-videos: render every card so each short
                 keeps a crawlable internal link, and hide the overflow visually. */}
-            {initialVideos.map((video, index) => (
+            {filters.ordered.map(({ video, shown }) => (
               <div 
                 key={video.id} 
                 className={`group bg-white rounded-2xl overflow-hidden border border-brand-pale hover:shadow-xl transition-all duration-300 flex-col h-full relative ${
-                  index >= visibleCount ? 'hidden' : 'flex'
+                  shown ? 'flex' : 'hidden'
                 }`}
               >
                 {/* 9:16 Portrait Thumbnail Container */}
@@ -127,7 +142,7 @@ export default function ShortsClient({ initialVideos, stats }: Props) {
                     </h3>
                   </Link>
                   <div className="text-[10px] text-brand-light mt-3 pt-2 border-t border-brand-pale font-light flex justify-between">
-                    <span>{video.publishedAt}</span>
+                    <span>{prettyDate(video.publishedAt)}</span>
                     <span>{video.views}</span>
                   </div>
                 </div>
@@ -141,10 +156,10 @@ export default function ShortsClient({ initialVideos, stats }: Props) {
         )}
 
         {/* Load More Button */}
-        {visibleCount < initialVideos.length && (
+        {filters.hasMore && (
           <div className="text-center mt-16">
             <button 
-              onClick={() => setVisibleCount(prev => prev + 12)}
+              onClick={filters.loadMore}
               className="btn-primary inline-block font-bold transition-all shadow-md hover:shadow-lg cursor-pointer"
             >
               Load More Shorts
