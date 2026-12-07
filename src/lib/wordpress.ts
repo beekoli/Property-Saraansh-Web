@@ -669,6 +669,8 @@ const CARD_FIELDS = [
   'id',
   'slug',
   'title',
+  // projectFilters: "Recently added" sort
+  'date',
   // Only the two link rels the embed actually needs. Asking for all of `_links`
   // left the payload at 2.34MB; narrowing it to these two brought it to 0.68MB,
   // which is what finally gets it under the cache ceiling.

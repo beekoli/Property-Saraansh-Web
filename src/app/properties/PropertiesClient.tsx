@@ -1,12 +1,26 @@
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import { decodeHtml } from '@/lib/decodeHtml';
 import { sortByLaunchDate, launchLabel, rawLaunchDate } from '@/lib/launchDate';
 import { partitionPreLaunch, expectedLaunchLine, projectStatus, STATUS_LABELS } from '@/lib/prelaunch';
 import PropertyCard from '@/components/PropertyCard';
 import { WPProperty, getFeaturedImage, getCardData } from '@/lib/wordpress';
+import {
+  AREAS,
+  CONFIG_ORDER,
+  KINDS,
+  NOT_ANNOUNCED,
+  READY,
+  SORTS,
+  STARTED,
+  matchesQuery,
+  projectFacts,
+  sortFacts,
+  type ProjectFacts,
+  type SortKey,
+} from '@/lib/projectFilters';
 import Link from 'next/link';
 import StaggerContainer from '@/components/animations/StaggerContainer';
 import StaggerItem from '@/components/animations/StaggerItem';
@@ -26,6 +40,37 @@ interface Props {
 // and no longer corresponds to any badge.
 const STATUS_CHIPS = ['All', 'Under Construction', 'Ready to Move'] as const;
 
+const selectCls =
+  'w-full bg-brand-primary/20 border border-brand-light/30 text-white rounded-lg p-3 outline-none focus:border-brand-accent text-sm font-semibold transition-colors';
+const optionCls = 'bg-brand-dark text-white';
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  allLabel,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  allLabel: string;
+  options: readonly string[];
+}) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">{label}</label>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls} aria-label={label}>
+        <option value="All" className={optionCls}>{allLabel}</option>
+        {options.map((o) => (
+          <option key={o} value={o} className={optionCls}>
+            {/^\d{4}$/.test(o) ? `By ${o}` : o}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export default function PropertiesClient({ properties }: Props) {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
@@ -44,53 +89,95 @@ export default function PropertiesClient({ properties }: Props) {
     [orderedProperties]
   );
 
-  // Filter States
-  const [location, setLocation] = useState('All');
-  const [type, setType] = useState('All');
+  // ---- Search, filters and sort ------------------------------------------
+  // All derived from WordPress data (see lib/projectFilters). State is mirrored
+  // into the address bar with replaceState so a filtered view can be shared;
+  // the page's canonical stays /properties, so no new URLs reach Google.
+  const [query, setQuery] = useState('');
+  const [area, setArea] = useState('All');
+  const [sector, setSector] = useState('All');
+  const [builder, setBuilder] = useState('All');
+  const [kind, setKind] = useState('All');
+  const [config, setConfig] = useState('All');
+  const [possession, setPossession] = useState('All');
   const [status, setStatus] = useState('All');
-  const [maxBudget, setMaxBudget] = useState(10); // in Crores, 10 represents 10Cr+
+  const [sort, setSort] = useState<SortKey>('launch');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [urlReady, setUrlReady] = useState(false);
 
-  // Parse price string to numeric value in Crores for filtering
-  const getMinPriceInCrores = (priceStr?: string): number => {
-    if (!priceStr) return 0;
+  // Read ?q=…&area=… once on load. Done in an effect (not useSearchParams) so
+  // the page stays statically rendered for crawlers and first paint.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const get = (k: string) => sp.get(k) || '';
+    if (get('q')) setQuery(get('q'));
+    if (get('area')) setArea(get('area'));
+    if (get('sector')) setSector(get('sector'));
+    if (get('builder')) setBuilder(get('builder'));
+    if (get('type')) setKind(get('type'));
+    if (get('bhk')) setConfig(get('bhk'));
+    if (get('possession')) setPossession(get('possession'));
+    if (get('status')) setStatus(get('status'));
+    const s = get('sort');
+    if (SORTS.some((o) => o.value === s)) setSort(s as SortKey);
+    setUrlReady(true);
+  }, []);
 
-    // Extract numbers from string
-    const cleanStr = priceStr.replace(/,/g, '').toLowerCase();
-    const match = cleanStr.match(/(\d+\.?\d*)\s*(cr|lakh)/);
-
-    if (match) {
-      const val = parseFloat(match[1]);
-      const unit = match[2];
-      if (unit === 'cr') return val;
-      if (unit === 'lakh') return val / 100;
+  useEffect(() => {
+    if (!urlReady) return;
+    const sp = new URLSearchParams();
+    if (query.trim()) sp.set('q', query.trim());
+    if (area !== 'All') sp.set('area', area);
+    if (sector !== 'All') sp.set('sector', sector);
+    if (builder !== 'All') sp.set('builder', builder);
+    if (kind !== 'All') sp.set('type', kind);
+    if (config !== 'All') sp.set('bhk', config);
+    if (possession !== 'All') sp.set('possession', possession);
+    if (status !== 'All') sp.set('status', status);
+    if (sort !== 'launch') sp.set('sort', sort);
+    const qs = sp.toString();
+    const next = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, '', next);
     }
+  }, [urlReady, query, area, sector, builder, kind, config, possession, status, sort]);
 
-    // Check for ranges like "3.5 - 5.2" and grab the first one
-    const rangeMatch = cleanStr.match(/(\d+\.?\d*)\s*-\s*(\d+\.?\d*)/);
-    if (rangeMatch) {
-      return parseFloat(rangeMatch[1]);
-    }
+  const registeredFacts = useMemo(() => registered.map(projectFacts), [registered]);
+  const preLaunchFacts = useMemo(() => preLaunch.map(projectFacts), [preLaunch]);
+  const allFacts = useMemo(() => [...registeredFacts, ...preLaunchFacts], [registeredFacts, preLaunchFacts]);
 
-    return 0; // fallback if "Price on Request"
-  };
+  // Options come from the projects actually listed, so a new builder or sector
+  // appears here the moment it is published.
+  const uniqueSorted = (values: string[]) =>
+    [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const areaOptions = AREAS.filter((a) => allFacts.some((f) => f.area === a));
+  const sectorOptions = uniqueSorted(
+    allFacts.filter((f) => area === 'All' || f.area === area).map((f) => f.sector)
+  );
+  const builderOptions = uniqueSorted(allFacts.map((f) => f.builder));
+  const kindOptions = KINDS.filter((k) => allFacts.some((f) => f.kinds.includes(k)));
+  const configOptions = CONFIG_ORDER.filter((c) => allFacts.some((f) => f.configs.includes(c)));
+  const possessionOptions = [
+    ...(allFacts.some((f) => f.possession === READY) ? [READY] : []),
+    ...(allFacts.some((f) => f.possession === STARTED) ? [STARTED] : []),
+    ...uniqueSorted(allFacts.map((f) => f.possession).filter((p) => /^\d{4}$/.test(p))),
+    ...(allFacts.some((f) => f.possession === NOT_ANNOUNCED) ? [NOT_ANNOUNCED] : []),
+  ];
 
-  // Perform client-side filtering (normalized data — new fields + taxonomies)
-  const matchesBase = (project: WPProperty) => {
-    const card = getCardData(project);
-    if (location !== 'All' && !card.location.toLowerCase().includes(location.toLowerCase())) return false;
-    if (type !== 'All' && !card.type.toLowerCase().includes(type.toLowerCase())) return false;
-    if (maxBudget < 10) {
-      const minPrice = getMinPriceInCrores(card.price);
-      if (minPrice > maxBudget && minPrice > 0) return false;
-    }
+  // Everything except the status chips, which are counted separately.
+  const matchesBase = (f: ProjectFacts) => {
+    if (!matchesQuery(f, query)) return false;
+    if (area !== 'All' && f.area !== area) return false;
+    if (sector !== 'All' && f.sector !== sector) return false;
+    if (builder !== 'All' && f.builder !== builder) return false;
+    if (kind !== 'All' && !f.kinds.includes(kind)) return false;
+    if (config !== 'All' && !f.configs.includes(config)) return false;
+    if (possession !== 'All' && f.possession !== possession) return false;
     return true;
   };
 
   // Mirrors the card badge exactly: pre-launch is already excluded from this
-  // grid, so a project is either delivered or still being built. The old
-  // version tested for the substring "202", which matched a possession date of
-  // "December 2028" and also "2022", putting delivered projects under
-  // construction.
+  // grid, so a project is either delivered or still being built.
   const matchesStatus = (project: WPProperty, statusKey: string) => {
     const s = projectStatus(project);
     if (statusKey === 'ready to move') return s === 'ready-to-move';
@@ -98,25 +185,48 @@ export default function PropertiesClient({ properties }: Props) {
     return true;
   };
 
-  const filteredProjects = registered.filter((project) => {
-    if (!matchesBase(project)) return false;
-    if (status !== 'All' && !matchesStatus(project, status.toLowerCase())) return false;
-    return true;
-  });
+  const baseFacts = registeredFacts.filter(matchesBase);
+  const filteredProjects = sortFacts(
+    baseFacts.filter((f) => status === 'All' || matchesStatus(f.project, status.toLowerCase())),
+    sort
+  ).map((f) => f.project);
 
-  // Pre-launch obeys location, type and budget, but not the status chips —
-  // "Ready to Move" and "Under Construction" describe registered construction
-  // stages, so an unregistered project cannot honestly answer them. Picking any
-  // status therefore hides the section rather than guessing.
-  const filteredPreLaunch = status === 'All' ? preLaunch.filter(matchesBase) : [];
-
-  // Counts per status chip (computed against location/type/budget filters, ignoring the status filter itself)
-  const preStatusFiltered = registered.filter(matchesBase);
+  // Pre-launch obeys search and filters, but not the status chips — "Ready to
+  // Move" and "Under Construction" describe registered construction stages, so
+  // an unregistered project cannot honestly answer them.
+  const filteredPreLaunch =
+    status === 'All' ? sortFacts(preLaunchFacts.filter(matchesBase), sort).map((f) => f.project) : [];
 
   const chipCount = (chip: string) => {
-    if (chip === 'All') return preStatusFiltered.length;
-    return preStatusFiltered.filter((project) => matchesStatus(project, chip.toLowerCase())).length;
+    if (chip === 'All') return baseFacts.length;
+    return baseFacts.filter((f) => matchesStatus(f.project, chip.toLowerCase())).length;
   };
+
+  const activeFilters: Array<{ label: string; clear: () => void }> = [
+    ...(query.trim() ? [{ label: `“${query.trim()}”`, clear: () => setQuery('') }] : []),
+    ...(area !== 'All' ? [{ label: area, clear: () => { setArea('All'); setSector('All'); } }] : []),
+    ...(sector !== 'All' ? [{ label: sector, clear: () => setSector('All') }] : []),
+    ...(builder !== 'All' ? [{ label: builder, clear: () => setBuilder('All') }] : []),
+    ...(kind !== 'All' ? [{ label: kind, clear: () => setKind('All') }] : []),
+    ...(config !== 'All' ? [{ label: config, clear: () => setConfig('All') }] : []),
+    ...(possession !== 'All'
+      ? [{ label: /^\d{4}$/.test(possession) ? `Possession ${possession}` : possession, clear: () => setPossession('All') }]
+      : []),
+  ];
+  const filterCount = activeFilters.filter((f) => !f.label.startsWith('“')).length;
+
+  const clearAll = () => {
+    setQuery('');
+    setArea('All');
+    setSector('All');
+    setBuilder('All');
+    setKind('All');
+    setConfig('All');
+    setPossession('All');
+    setStatus('All');
+  };
+
+  const listKey = [query, area, sector, builder, kind, config, possession, status, sort].join('|');
 
   return (
     <div className="min-h-screen bg-brand-pale flex flex-col">
@@ -146,81 +256,110 @@ export default function PropertiesClient({ properties }: Props) {
         </StaggerContainer>
       </section>
 
-      {/* Filter Bar */}
-      <section className="hidden md:block bg-brand-dark border-y border-brand-light/20 py-8 px-4 sm:px-6 lg:px-8 shadow-lg z-10 relative -mt-6 mx-4 md:mx-8 rounded-2xl max-w-7xl lg:mx-auto lg:w-[calc(100%-4rem)] w-auto">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 items-end">
-          {/* Location */}
-          <div>
-            <label className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">Location</label>
-            <select
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full bg-brand-primary/20 border border-brand-light/30 text-white rounded-lg p-3 outline-none focus:border-brand-accent text-sm font-semibold transition-colors"
-            >
-              <option value="All" className="bg-brand-dark text-white">All Locations</option>
-              <option value="Sector 150" className="bg-brand-dark text-white">Sector 150</option>
-              <option value="Sector 94" className="bg-brand-dark text-white">Sector 94</option>
-              <option value="Sector 43" className="bg-brand-dark text-white">Sector 43</option>
-              <option value="Sector 107" className="bg-brand-dark text-white">Sector 107</option>
-              <option value="Sector 124" className="bg-brand-dark text-white">Sector 124</option>
-              <option value="Sector 128" className="bg-brand-dark text-white">Sector 128</option>
-            </select>
-          </div>
-
-          {/* Type */}
-          <div>
-            <label className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">Type</label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="w-full bg-brand-primary/20 border border-brand-light/30 text-white rounded-lg p-3 outline-none focus:border-brand-accent text-sm font-semibold transition-colors"
-            >
-              <option value="All" className="bg-brand-dark text-white">All Types</option>
-              <option value="Residential" className="bg-brand-dark text-white">Residential</option>
-              <option value="Commercial" className="bg-brand-dark text-white">Commercial</option>
-              <option value="Plots" className="bg-brand-dark text-white">Plots</option>
-            </select>
-          </div>
-
-          {/* Status */}
-          <div>
-            <label className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="w-full bg-brand-primary/20 border border-brand-light/30 text-white rounded-lg p-3 outline-none focus:border-brand-accent text-sm font-semibold transition-colors"
-            >
-              <option value="All" className="bg-brand-dark text-white">All Statuses</option>
-              <option value="Ready to Move" className="bg-brand-dark text-white">Ready to Move</option>
-              <option value="Under Construction" className="bg-brand-dark text-white">Under Construction</option>
-            </select>
-          </div>
-
-          {/* Budget Range Slider */}
-          <div className="flex flex-col">
-            <div className="flex justify-between items-center mb-2">
-              <label className="text-xs font-bold text-brand-accent uppercase tracking-widest">Max Budget</label>
-              <span className="text-xs font-bold text-white bg-brand-primary/50 px-2 py-0.5 rounded border border-brand-light/30">
-                {maxBudget === 10 ? '₹ 10 Cr+' : `₹ ${maxBudget} Cr`}
-              </span>
+      {/* Search + filters — shown on every screen size. On phones the
+          filter selects fold away behind a "Filters" button; search and sort
+          stay visible. */}
+      <section className="bg-brand-dark border-y border-brand-light/20 py-5 md:py-8 px-4 sm:px-6 lg:px-8 shadow-lg z-10 relative -mt-6 mx-4 md:mx-8 rounded-2xl max-w-7xl lg:mx-auto lg:w-[calc(100%-4rem)] w-auto">
+        <div className="flex flex-col md:flex-row gap-3 md:items-end">
+          <div className="flex-1">
+            <label htmlFor="project-search" className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">
+              Search projects
+            </label>
+            <div className="relative">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-pale/60 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z" />
+              </svg>
+              <input
+                id="project-search"
+                type="search"
+                inputMode="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Project, builder, sector or BHK — e.g. Godrej, Sector 150, 3 BHK"
+                className="w-full bg-brand-primary/20 border border-brand-light/30 text-white placeholder:text-brand-pale/50 rounded-lg py-3 pl-10 pr-10 outline-none focus:border-brand-accent text-sm font-semibold transition-colors [&::-webkit-search-cancel-button]:hidden"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-brand-pale/70 hover:text-white"
+                  aria-label="Clear search"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
             </div>
-            <input
-              type="range"
-              min="1"
-              max="10"
-              value={maxBudget}
-              onChange={(e) => setMaxBudget(parseInt(e.target.value))}
-              className="w-full h-2 bg-brand-primary/20 border border-brand-light/30 rounded-lg appearance-none cursor-pointer accent-brand-accent"
-            />
           </div>
 
-          {/* Search CTA */}
-          <div>
-            <button className="w-full btn-primary font-bold rounded-lg p-3 transition-all shadow-md hover:shadow-lg text-sm uppercase tracking-wider">
-              Search Projects
+          <div className="flex gap-3 md:w-64">
+            <div className="flex-1">
+              <label htmlFor="project-sort" className="block text-xs font-bold text-brand-accent uppercase tracking-widest mb-2">
+                Sort by
+              </label>
+              <select
+                id="project-sort"
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className={selectCls}
+              >
+                {SORTS.map((o) => (
+                  <option key={o.value} value={o.value} className={optionCls}>{o.label}</option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-expanded={filtersOpen}
+              aria-controls="project-filters"
+              className="md:hidden self-end h-[46px] px-4 rounded-lg border border-brand-accent text-brand-accent text-sm font-bold whitespace-nowrap"
+            >
+              Filters{filterCount ? ` (${filterCount})` : ''}
             </button>
           </div>
         </div>
+
+        <div
+          id="project-filters"
+          className={`${filtersOpen ? 'grid' : 'hidden'} md:grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4 mt-4`}
+        >
+          <FilterSelect
+            label="Area"
+            value={area}
+            onChange={(v) => { setArea(v); setSector('All'); }}
+            allLabel="All areas"
+            options={areaOptions}
+          />
+          <FilterSelect label="Sector" value={sector} onChange={setSector} allLabel="All sectors" options={sectorOptions} />
+          <FilterSelect label="Builder" value={builder} onChange={setBuilder} allLabel="All builders" options={builderOptions} />
+          <FilterSelect label="Type" value={kind} onChange={setKind} allLabel="All types" options={kindOptions} />
+          <FilterSelect label="BHK" value={config} onChange={setConfig} allLabel="Any BHK" options={configOptions} />
+          <FilterSelect label="Possession" value={possession} onChange={setPossession} allLabel="Any time" options={possessionOptions} />
+        </div>
+
+        {activeFilters.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mt-4">
+            {activeFilters.map((f) => (
+              <button
+                key={f.label}
+                type="button"
+                onClick={f.clear}
+                className="inline-flex items-center gap-1.5 bg-brand-accent/15 border border-brand-accent/40 text-brand-pale text-xs font-semibold rounded-full px-3 py-1.5 hover:bg-brand-accent/25"
+                aria-label={`Remove filter ${f.label}`}
+              >
+                {f.label}
+                <span aria-hidden="true">×</span>
+              </button>
+            ))}
+            <button type="button" onClick={clearAll} className="text-xs font-bold text-brand-accent underline underline-offset-4 ml-1">
+              Clear all
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Results & Grid Toggle */}
@@ -244,7 +383,7 @@ export default function PropertiesClient({ properties }: Props) {
 
         <div className="flex justify-between items-center mb-8 border-b border-brand-light/20 pb-4">
           <div className="font-semibold text-sm">
-            Showing {filteredProjects.length} exclusive projects
+            Showing {filteredProjects.length} of {registered.length} projects
           </div>
           <div className="flex bg-white rounded-lg border border-brand-light/10 p-1 shadow-sm">
             <button
@@ -267,7 +406,7 @@ export default function PropertiesClient({ properties }: Props) {
         {/* Projects Render */}
         {filteredProjects.length > 0 ? (
           <StaggerContainer
-            key={`${location}-${type}-${status}-${maxBudget}-${viewMode}-${filteredProjects.length}`}
+            key={`${listKey}-${viewMode}-${filteredProjects.length}`}
             className={`grid gap-8 ${viewMode === 'grid' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'}`}
           >
             {filteredProjects.map((project, cardIndex) => {
@@ -400,7 +539,12 @@ export default function PropertiesClient({ properties }: Props) {
           </StaggerContainer>
         ) : (
           <div className="text-center py-20 text-brand-ink/60">
-            <p className="text-lg">No projects match your search criteria. Please adjust filters and try again.</p>
+            <p className="text-lg mb-4">No projects match your search. Try fewer words or remove a filter.</p>
+            {(activeFilters.length > 0 || status !== 'All') && (
+              <button type="button" onClick={clearAll} className="btn-primary px-6 py-2.5 rounded text-sm">
+                Clear all filters
+              </button>
+            )}
           </div>
         )}
 
@@ -428,7 +572,7 @@ export default function PropertiesClient({ properties }: Props) {
             </div>
 
             <StaggerContainer
-              key={`prelaunch-${location}-${type}-${maxBudget}-${filteredPreLaunch.length}`}
+              key={`prelaunch-${listKey}-${filteredPreLaunch.length}`}
               className="grid gap-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
             >
               {filteredPreLaunch.map((project) => {
