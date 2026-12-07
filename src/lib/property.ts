@@ -148,8 +148,8 @@ export interface Property {
   brochurePdf: string;
   currentPhase: string;
   timeline: { stage: string; date: string; done: boolean }[];
-  /** Builder's official construction-progress link (YouTube channel/playlist or website page). */
-  constructionUpdatesUrl: string;
+  /** Dated construction-progress notes, newest first (WP repeater construction_updates). */
+  constructionUpdates: ConstructionUpdate[];
   faqs: { question: string; answer: string }[];
   metaTitle: string;
   metaDescription: string;
@@ -159,6 +159,49 @@ export interface Property {
 }
 
 /* ---------------- helpers ---------------- */
+
+export interface ConstructionUpdate {
+  /** Display date, e.g. "12 Nov 2026" or "Nov 2026". */
+  date: string;
+  update: string;
+  source: string;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Turns a date typed in WordPress ("2026-11-12", "20261112", "12 Nov 2026", "Nov 2026")
+ *  into a sort key and a display label. Unknown formats keep their text and sort last. */
+function readUpdateDate(raw: string): { key: number; label: string } {
+  const t = raw.trim();
+  let m = t.match(/^(\d{4})-?(\d{2})-?(\d{2})$/);
+  if (m) {
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (mo >= 1 && mo <= 12) return { key: y * 10000 + mo * 100 + d, label: `${d} ${MONTHS[mo - 1]} ${y}` };
+  }
+  m = t.match(/^(?:(\d{1,2})\s+)?([A-Za-z]{3})[a-z]*\.?,?\s+(\d{4})$/);
+  if (m) {
+    const mo = MONTHS.findIndex((x) => x.toLowerCase() === m![2].toLowerCase()) + 1;
+    if (mo > 0) {
+      const d = m[1] ? Number(m[1]) : 0;
+      return { key: Number(m[3]) * 10000 + mo * 100 + d, label: `${d ? `${d} ` : ""}${MONTHS[mo - 1]} ${m[3]}` };
+    }
+  }
+  return { key: 0, label: t };
+}
+
+function parseConstructionUpdates(rows: unknown): ConstructionUpdate[] {
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((r, i) => {
+      const row = (r ?? {}) as Record<string, unknown>;
+      const update = String(row.update ?? row.note ?? "").trim();
+      const { key, label } = readUpdateDate(String(row.date ?? ""));
+      return { i, key, item: { date: label, update, source: String(row.source ?? "").trim() } };
+    })
+    .filter((x) => x.item.update)
+    .sort((a, b) => b.key - a.key || b.i - a.i)
+    .map((x) => x.item);
+}
 
 export const ytId = (url: string): string =>
   url?.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1] ?? "";
@@ -400,9 +443,7 @@ export async function getProperty(slug: string): Promise<Property | null> {
     brochurePdf: a.brochure_pdf || "",
     currentPhase: a.current_phase || "launch",
     timeline: Array.isArray(a.construction_timeline) ? a.construction_timeline : [],
-    constructionUpdatesUrl: /^https?:\/\//i.test(String(a.construction_updates_url || "").trim())
-      ? String(a.construction_updates_url).trim()
-      : "",
+    constructionUpdates: parseConstructionUpdates(a.construction_updates),
     faqs: Array.isArray(a.faqs) ? a.faqs : [],
     metaTitle: a.meta_title || a.seo_title || "",
     metaDescription: a.meta_description || a.seo_description || "",

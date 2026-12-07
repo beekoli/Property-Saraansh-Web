@@ -184,7 +184,7 @@ export default function PropertyDetail({
         p.paymentSteps.length > 0 || p.paymentMilestones.length > 0 || Boolean(p.eoiNote),
       location: p.locationAdv.length > 0 || Boolean(p.mapEmbedSrc),
       gallery: p.gallery.length > 0,
-      status: p.timeline.length > 0 || Boolean(p.constructionUpdatesUrl),
+      status: p.timeline.length > 0 || p.constructionUpdates.length > 0,
       builder: Boolean(builder),
     };
     return SECTIONS.filter(([id]) => shown[id]);
@@ -571,7 +571,7 @@ export default function PropertyDetail({
         )}
 
         {/* ================= POSSESSION & CONSTRUCTION STATUS ================= */}
-        {(p.timeline.length > 0 || p.constructionUpdatesUrl) && (
+        {(p.timeline.length > 0 || p.constructionUpdates.length > 0) && (
           <section id="status" className="scroll-mt-24 pt-9">
             <SectionHead eyebrow="Track The Progress" title="Possession & Construction Status" />
             {p.timeline.length > 0 && (
@@ -609,8 +609,8 @@ export default function PropertyDetail({
               </div>
             </div>
             )}
-            {p.constructionUpdatesUrl && (
-              <ConstructionUpdatesCard url={p.constructionUpdatesUrl} builder={p.builder} spaced={p.timeline.length > 0} />
+            {p.constructionUpdates.length > 0 && (
+              <ConstructionUpdatesLog updates={p.constructionUpdates} spaced={p.timeline.length > 0} />
             )}
           </section>
         )}
@@ -758,43 +758,37 @@ export default function PropertyDetail({
   );
 }
 
-/* ---------------- Construction updates (builder's official link) ---------------- */
+/* ---------------- Construction updates (dated progress notes) ---------------- */
 
-function ConstructionUpdatesCard({ url, builder, spaced }: { url: string; builder: string; spaced: boolean }) {
-  const isYouTube = /(^|\.)(youtube\.com|youtu\.be)$/i.test(hostOf(url));
-  const who = builder || "the builder";
-  const label = isYouTube ? `${who} official YouTube channel` : `${who} official construction updates`;
+const UPDATES_SHOWN = 4;
+
+function ConstructionUpdatesLog({ updates, spaced }: { updates: Property["constructionUpdates"]; spaced: boolean }) {
+  const [all, setAll] = useState(false);
+  const extra = updates.length - UPDATES_SHOWN;
   return (
-    <div className={`${spaced ? "mt-4 " : ""}flex flex-col gap-3 rounded-2xl border border-[#e8ecf1] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6`}>
-      <div className="flex items-start gap-3">
-        <span aria-hidden className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${isYouTube ? "bg-[#fdecec] text-[#d93025]" : "bg-[#f6efe0] text-[#a97e22]"}`}>
-          {isYouTube ? "▶" : "🏗"}
-        </span>
-        <div>
-          <b className="block text-[15px] text-[#0f2137]">Latest construction updates</b>
-          <p className="mt-0.5 text-[13px] leading-relaxed text-[#66788c]">
-            See the site progress videos and photos {who} publishes for this project on its {isYouTube ? "official YouTube channel" : "official website"}.
-          </p>
-        </div>
+    <div className={`${spaced ? "mt-4 " : ""}rounded-2xl border border-[#e8ecf1] bg-white p-5 shadow-sm sm:p-6`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <b className="text-[15px] text-[#0f2137]">Latest construction updates</b>
+        <span className="text-xs text-[#66788c]">Last updated {updates[0].date}</span>
       </div>
-      <a
-        href={url}
-        target="_blank"
-        rel="nofollow noopener noreferrer"
-        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13.5px] font-bold text-white"
-        style={{ background: isYouTube ? "#d93025" : GOLD }}
-        aria-label={`${label} (opens in a new tab)`}
-      >
-        {isYouTube ? "Watch on YouTube" : "View updates"} <span aria-hidden>↗</span>
-      </a>
+      <ol className="relative mt-4 ml-1.5 border-l-2 border-[#e8ecf1]">
+        {updates.map((u, i) => (
+          <li key={`${u.date}-${i}`} className={`relative mb-4 pl-5 last:mb-0 ${!all && i >= UPDATES_SHOWN ? "hidden" : ""}`}>
+            <span
+              className={`absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 ${i === 0 ? "border-[#a97e22]" : "border-[#cfd8e2] bg-white"}`}
+              style={i === 0 ? { background: GOLD } : undefined}
+            />
+            <span className="block text-xs font-bold text-[#a97e22]">{u.date}</span>
+            <p className="mt-0.5 text-[13.5px] leading-relaxed text-[#0f2137]">{u.update}</p>
+            {u.source && <span className="mt-0.5 block text-[11.5px] text-[#66788c]">Source: {u.source}</span>}
+          </li>
+        ))}
+      </ol>
+      {extra > 0 && (
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-[13px] font-bold text-[#a97e22]">
+          {all ? "Show fewer updates" : `Show ${extra} earlier update${extra > 1 ? "s" : ""}`}
+        </button>
+      )}
     </div>
   );
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return "";
-  }
 }
