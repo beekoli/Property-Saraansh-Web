@@ -184,7 +184,7 @@ export default function PropertyDetail({
         p.paymentSteps.length > 0 || p.paymentMilestones.length > 0 || Boolean(p.eoiNote),
       location: p.locationAdv.length > 0 || Boolean(p.mapEmbedSrc),
       gallery: p.gallery.length > 0,
-      status: p.timeline.length > 0,
+      status: p.timeline.length > 0 || Boolean(p.constructionUpdatesUrl),
       builder: Boolean(builder),
     };
     return SECTIONS.filter(([id]) => shown[id]);
@@ -571,9 +571,10 @@ export default function PropertyDetail({
         )}
 
         {/* ================= POSSESSION & CONSTRUCTION STATUS ================= */}
-        {p.timeline.length > 0 && (
+        {(p.timeline.length > 0 || p.constructionUpdatesUrl) && (
           <section id="status" className="scroll-mt-24 pt-9">
             <SectionHead eyebrow="Track The Progress" title="Possession & Construction Status" />
+            {p.timeline.length > 0 && (
             <div className="rounded-2xl border border-[#e8ecf1] bg-white p-5 sm:p-7 shadow-sm">
               {/* Mobile: vertical timeline — avoids the label overlap of a horizontal row */}
               <ol className="relative ml-1.5 border-l-2 border-[#e8ecf1] sm:hidden">
@@ -607,6 +608,10 @@ export default function PropertyDetail({
                 </span>
               </div>
             </div>
+            )}
+            {p.constructionUpdatesUrl && (
+              <ConstructionUpdatesCard url={p.constructionUpdatesUrl} builder={p.builder} spaced={p.timeline.length > 0} />
+            )}
           </section>
         )}
 
@@ -751,4 +756,45 @@ export default function PropertyDetail({
       )}
     </div>
   );
+}
+
+/* ---------------- Construction updates (builder's official link) ---------------- */
+
+function ConstructionUpdatesCard({ url, builder, spaced }: { url: string; builder: string; spaced: boolean }) {
+  const isYouTube = /(^|\.)(youtube\.com|youtu\.be)$/i.test(hostOf(url));
+  const who = builder || "the builder";
+  const label = isYouTube ? `${who} official YouTube channel` : `${who} official construction updates`;
+  return (
+    <div className={`${spaced ? "mt-4 " : ""}flex flex-col gap-3 rounded-2xl border border-[#e8ecf1] bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6`}>
+      <div className="flex items-start gap-3">
+        <span aria-hidden className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${isYouTube ? "bg-[#fdecec] text-[#d93025]" : "bg-[#f6efe0] text-[#a97e22]"}`}>
+          {isYouTube ? "▶" : "🏗"}
+        </span>
+        <div>
+          <b className="block text-[15px] text-[#0f2137]">Latest construction updates</b>
+          <p className="mt-0.5 text-[13px] leading-relaxed text-[#66788c]">
+            See the site progress videos and photos {who} publishes for this project on its {isYouTube ? "official YouTube channel" : "official website"}.
+          </p>
+        </div>
+      </div>
+      <a
+        href={url}
+        target="_blank"
+        rel="nofollow noopener noreferrer"
+        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-[13.5px] font-bold text-white"
+        style={{ background: isYouTube ? "#d93025" : GOLD }}
+        aria-label={`${label} (opens in a new tab)`}
+      >
+        {isYouTube ? "Watch on YouTube" : "View updates"} <span aria-hidden>↗</span>
+      </a>
+    </div>
+  );
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return "";
+  }
 }

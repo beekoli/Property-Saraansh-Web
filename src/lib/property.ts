@@ -148,6 +148,8 @@ export interface Property {
   brochurePdf: string;
   currentPhase: string;
   timeline: { stage: string; date: string; done: boolean }[];
+  /** Builder's official construction-progress link (YouTube channel/playlist or website page). */
+  constructionUpdatesUrl: string;
   faqs: { question: string; answer: string }[];
   metaTitle: string;
   metaDescription: string;
@@ -398,6 +400,9 @@ export async function getProperty(slug: string): Promise<Property | null> {
     brochurePdf: a.brochure_pdf || "",
     currentPhase: a.current_phase || "launch",
     timeline: Array.isArray(a.construction_timeline) ? a.construction_timeline : [],
+    constructionUpdatesUrl: /^https?:\/\//i.test(String(a.construction_updates_url || "").trim())
+      ? String(a.construction_updates_url).trim()
+      : "",
     faqs: Array.isArray(a.faqs) ? a.faqs : [],
     metaTitle: a.meta_title || a.seo_title || "",
     metaDescription: a.meta_description || a.seo_description || "",
