@@ -179,10 +179,10 @@ async function getOrCreateTerm(kind, name) {
   return created.id;
 }
 
-async function uploadMedia(buffer, filename) {
+async function uploadMedia(buffer, filename, mime = 'image/webp') {
   const res = await fetch(API + '/media', {
     method: 'POST',
-    headers: { Authorization: AUTH, 'Content-Type': 'image/png', 'Content-Disposition': `attachment; filename="${filename}"` },
+    headers: { Authorization: AUTH, 'Content-Type': mime, 'Content-Disposition': `attachment; filename="${filename}"` },
     body: buffer,
   });
   const json = await res.json();
@@ -191,6 +191,24 @@ async function uploadMedia(buffer, filename) {
 }
 
 // ---------- cover image (optional, degrades gracefully) ----------
+// Every cover is uploaded as WebP, at most 1280 px wide, quality 75: a Gemini
+// 1280x720 PNG of ~2 MB becomes ~110-150 KB with no visible loss. If the
+// conversion fails, the original PNG is uploaded as before.
+const COVER_MAX_W = 1280, COVER_WEBP_QUALITY = 75;
+async function coverToWebp(buffer) {
+  try {
+    const Canvas = await import('@napi-rs/canvas');
+    const img = await Canvas.loadImage(buffer);
+    const scale = Math.min(1, COVER_MAX_W / img.width);
+    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+    const canvas = Canvas.createCanvas(w, h);
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    return { buffer: canvas.toBuffer('image/webp', COVER_WEBP_QUALITY), ext: 'webp', mime: 'image/webp' };
+  } catch (e) {
+    console.warn('    · WebP conversion failed (' + e.message + '), uploading PNG');
+    return { buffer, ext: 'png', mime: 'image/png' };
+  }
+}
 async function makeCover(item) {
   let Canvas; try { Canvas = await import('@napi-rs/canvas'); } catch { return null; }
   try {
@@ -398,10 +416,15 @@ async function dedupNews() {
       catch (e) { console.warn('    · image_file not found (' + item.image_file + '), using generated cover'); }
     }
     if (!cover) cover = await makeCover(item);
+    if (cover) {
+      const kb = Math.round(cover.length / 1024);
+      cover = await coverToWebp(cover);
+      console.log(`    · cover ${kb} KB → ${Math.round(cover.buffer.length / 1024)} KB ${cover.ext.toUpperCase()}`);
+    }
     if (DRY_RUN) {
-      if (cover) fs.writeFileSync(path.join(__dirname, `preview-${i + 1}.png`), cover);
+      if (cover) fs.writeFileSync(path.join(__dirname, `preview-${i + 1}.${cover.ext}`), cover.buffer);
       console.log('    tags: ' + deriveTags(item).join(', '));
-      console.log('    cover: ' + (cover ? `preview-${i + 1}.png` : 'none') + ' | (dry run)');
+      console.log('    cover: ' + (cover ? `preview-${i + 1}.${cover.ext}` : 'none') + ' | (dry run)');
       continue;
     }
 
@@ -460,7 +483,7 @@ async function dedupNews() {
 
     // cover
     if (cover) {
-      try { const mediaId = await uploadMedia(cover, slugify(item.title) + '.png');
+      try { const mediaId = await uploadMedia(cover.buffer, slugify(item.title) + '.' + cover.ext, cover.mime);
         await wp(`/posts/${postId}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ featured_media: mediaId }) });
         console.log('      · cover attached');
       } catch (e) { console.warn('      · cover step failed: ' + e.message.slice(0, 160)); }
