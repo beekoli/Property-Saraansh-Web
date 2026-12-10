@@ -147,7 +147,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     ...(featuredImg ? { "image": [featuredImg] } : {}),
     "datePublished": wpDateToISO8601(blog.date_gmt, blog.date),
     "dateModified": wpDateToISO8601(blog.modified_gmt || blog.date_gmt, blog.modified || blog.date),
-    "author": { "@type": "Person", "name": "Saraansh Seth", "url": `${FRONTEND_URL}/about-us` },
+    "author": { "@type": "Person", "@id": "https://www.propertysaraansh.com/about-us#saraansh-seth", "name": "Saraansh Seth", "url": `${FRONTEND_URL}/about-us` },
     "publisher": {
       "@type": "Organization",
       "name": "Property Saraansh",

@@ -53,12 +53,15 @@ export const metadata: Metadata = {
 const localBusinessSchema = {
   "@context": "https://schema.org",
   "@type": ["LocalBusiness", "RealEstateAgent"],
+  "@id": "https://www.propertysaraansh.com/#organization",
   name: "Property Saraansh",
+  alternateName: ["Property Saransh", "PropertySaraansh"],
   description:
-    "Property Saraansh is Noida's trusted real estate consultancy, helping home buyers, investors, and NRIs find the right residential and commercial properties across Noida, Greater Noida, and Noida Extension.",
+    "Property Saraansh is a Noida real estate advisory and YouTube channel run by Saraansh Seth, a UP RERA registered real estate agent. It reviews residential and commercial projects in Noida, Greater Noida, Greater Noida West and along the Yamuna Expressway for home buyers, investors and NRIs.",
   url: "https://www.propertysaraansh.com",
+  logo: "https://www.propertysaraansh.com/logo.png",
   telephone: "+91-80761-78189",
-  email: "karmaglobalretail@gmail.com",
+  email: "info@propertysaraansh.com",
   address: {
     "@type": "PostalAddress",
     streetAddress: "Office No. 1604, Tower-A, ATS Bouquet, Block B, Sector 132",
@@ -91,10 +94,29 @@ const localBusinessSchema = {
     { "@type": "City", name: "Noida" },
     { "@type": "City", name: "Greater Noida" },
     { "@type": "City", name: "Noida Extension" },
+    { "@type": "Place", name: "Greater Noida West" },
+    { "@type": "Place", name: "Yamuna Expressway" },
   ],
   founder: {
     "@type": "Person",
+    "@id": "https://www.propertysaraansh.com/about-us#saraansh-seth",
     name: "Saraansh Seth",
+    jobTitle: "Real estate consultant and YouTube creator",
+    url: "https://www.propertysaraansh.com/about-us",
+    image: "https://www.propertysaraansh.com/saraansh_seth.webp",
+    worksFor: { "@id": "https://www.propertysaraansh.com/#organization" },
+    knowsAbout: [
+      "Noida real estate",
+      "Greater Noida real estate",
+      "Yamuna Expressway real estate",
+      "UP RERA",
+      "Property project reviews",
+    ],
+    sameAs: [
+      "https://www.youtube.com/@PropertySaraansh",
+      "https://www.linkedin.com/in/saraansh-seth/",
+      "https://www.instagram.com/saraansh.seth/",
+    ],
   },
 };
 

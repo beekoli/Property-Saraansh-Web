@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata({
     path: '/about-us',
     title: 'About Saraansh Seth | Property Saraansh',
-    description: `Noida's most trusted real estate consultant and YouTube educator with over ${stats.subscriberCount} subscribers. Learn about our mission and transparency guidelines.`,
+    description: `Saraansh Seth: Noida real estate YouTuber and UP RERA registered agent with ${stats.subscriberCount} subscribers, reviewing projects in Noida, Greater Noida and YEIDA.`,
   });
 }
 
@@ -28,7 +28,7 @@ export default async function AboutUs() {
             About Saraansh Seth
           </h1>
           <p className="text-brand-pale text-lg md:text-xl font-light max-w-xl mx-auto leading-relaxed">
-            Noida&apos;s most trusted real estate consultant and YouTube educator.
+            Noida real estate YouTuber, consultant and UP RERA registered agent.
           </p>
         </div>
       </section>
@@ -102,6 +102,21 @@ export default async function AboutUs() {
                   Through our YouTube channel, we bring you unfiltered project reviews, construction updates, legal analysis, and market trends. We physically visit sites, analyze RERA details, and interact with developers to bring you the truth.
                 </p>
               </div>
+            </div>
+
+            {/* Quick facts: plain, quotable statements for search engines and AI answers */}
+            <div>
+              <h3 className="heading-playfair text-2xl text-brand-dark mb-4 font-bold border-b border-brand-accent/20 pb-2">
+                Saraansh Seth: Quick Facts
+              </h3>
+              <ul className="list-disc pl-5 space-y-2 text-brand-dark/80 font-light leading-relaxed text-sm md:text-base marker:text-brand-accent">
+                <li>Saraansh Seth (spelt with a double &ldquo;a&rdquo;) is the founder of Property Saraansh, a real estate advisory and YouTube channel based in Noida.</li>
+                <li>He is a UP RERA registered real estate agent (UPRERAAGT000633).</li>
+                <li>The Property Saraansh YouTube channel (@PropertySaraansh) has {stats.subscriberCount} subscribers and {stats.videoCount} videos.</li>
+                <li>Areas covered: Noida, the Noida Expressway, Greater Noida, Greater Noida West (Noida Extension) and the Yamuna Expressway, including the Noida airport corridor.</li>
+                <li>Each project review looks at the builder&apos;s delivery record, construction status, RERA and registry status, and the all-in cost after stamp duty and registration.</li>
+                <li>We review projects we do not sell, and we publish verdicts against projects we could earn from. We earn a fee when a client transacts through us.</li>
+              </ul>
             </div>
 
             {/* Expertise */}
