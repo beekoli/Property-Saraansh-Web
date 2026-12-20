@@ -1,7 +1,8 @@
 import { MetadataRoute } from 'next';
-import { getLatestBlogs, getAllNewsForSitemap, getProperties, getBuilders } from '@/lib/wordpress';
+import { getLatestBlogs, getAllNewsForSitemap, getAllPropertiesForSitemap, getBuilders } from '@/lib/wordpress';
 import { getCities } from '@/lib/property';
 import { videos } from '@/lib/videos';
+import nextConfig from '../../next.config';
 
 export const revalidate = 3600; // Revalidate sitemap every hour
 
@@ -89,13 +90,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2. Dynamic Property Routes
   let propertyRoutes: MetadataRoute.Sitemap = [];
   try {
-    const properties = await getProperties(100);
-    propertyRoutes = properties.map((property) => ({
-      url: `${baseUrl}/properties/${property.slug}`,
-      lastModified: resolveLastModified(property as { modified?: string; date?: string }),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    }));
+    const [properties, redirects] = await Promise.all([
+      getAllPropertiesForSitemap(),
+      nextConfig.redirects!(),
+    ]);
+    // A redirected URL must not be listed. (No project page is noindexed: the
+    // property template always sends "index, follow".)
+    const redirected = new Set(redirects.map((r) => r.source));
+    propertyRoutes = properties
+      .filter((property) => !redirected.has(`/properties/${property.slug}`))
+      .map((property) => ({
+        url: `${baseUrl}/properties/${property.slug}`,
+        lastModified: resolveLastModified(property),
+        changeFrequency: 'weekly',
+        priority: 0.7,
+      }));
   } catch (err) {
     console.error('Error generating sitemap property routes:', err);
   }

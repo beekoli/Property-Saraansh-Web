@@ -760,6 +760,24 @@ export async function getProperties(limit = 10, propertyType?: string): Promise<
   return list.slice(0, limit);
 }
 
+type SitemapProperty = { slug: string; date?: string };
+
+/**
+ * EVERY published project (all pages of 100), slim fields only, for the sitemap.
+ * getProperties(100) stops at WordPress's per_page cap, so projects past the
+ * newest 100 silently dropped out of the sitemap.
+ */
+export async function getAllPropertiesForSitemap(): Promise<SitemapProperty[]> {
+  const all: SitemapProperty[] = [];
+  for (let page = 1; page <= 20; page++) {
+    const data = await fetchAPI(`/properties?per_page=100&page=${page}&_fields=slug,date`);
+    if (!Array.isArray(data) || data.length === 0) break;
+    all.push(...(data as SitemapProperty[]));
+    if (data.length < 100) break;
+  }
+  return all.length > 0 ? all : (MOCK_PROPERTIES as SitemapProperty[]);
+}
+
 /**
  * Fetch properties filtered server-side by the property-type taxonomy term id.
  *   Residential = 74, Commercial = 75
