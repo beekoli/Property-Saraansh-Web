@@ -221,7 +221,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             <div className="flex items-center justify-center gap-3 text-xs md:text-sm text-brand-pale/80 font-semibold uppercase tracking-wider">
               <span className="text-brand-accent font-bold">By Saraansh Seth</span>
               <span className="w-1.5 h-1.5 rounded-full bg-brand-accent/40"></span>
-              <span>{blog.date}</span>
+              <time dateTime={blog.date}>{new Date(blog.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
               <span className="w-1.5 h-1.5 rounded-full bg-brand-accent/40"></span>
               <span>6 min read</span>
             </div>
