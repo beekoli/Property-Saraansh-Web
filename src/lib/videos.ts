@@ -31,6 +31,19 @@ export interface Video {
 
 export const videos: Video[] = [
   {
+    "slug": "godrej-146-noida-exit-or-stay",
+    "title": "Godrej 146 Noida: Exit or Stay? Tropical Isle & Jardinia",
+    "description": "Why did resale get stuck at Godrej Tropical Isle and Jardinia, Sector 146 Noida? Four reasons, what has changed since, and whether to exit or stay.",
+    "content": "Godrej Tropical Isle and Godrej Jardinia sit side by side in Sector 146, on the Noida Expressway. Both sold most of their homes at launch, and many early investors then struggled to resell. In this video Saraansh Seth explains why, and what buyers can do now. A buyers' association approached us for the video; the opinions are our own.||## Why did Godrej 146 resale get stuck?||The video gives four reasons: the surroundings (the dump yard, the freight corridor and metro station noise), Godrej's decision to sell everything at once with a 20% exit offer, brokers who sold on that exit, and buyers who planned a quick resale.||## Exit or stay: what is the verdict?||Saraansh's view is that genuine buyers should avoid panic selling and stay patient. He points to the offices coming up nearby, the Aqua Line extension, the new Expressway entry and the Sector 147 land auction. He also says the dump yard still has to go before prices can rise properly. This is an opinion, not a guarantee.||For sizes, floor plans and RERA details, see [Godrej Tropical Isle](/properties/godrej-tropical-isle-sector-146-noida) and [Godrej Jardinia](/properties/godrej-jardinia-sector-146-noida). For the wider resale problem, read [why exit has become the biggest problem in Noida real estate](/blog/why-exit-has-become-the-biggest-problem-in-noida-real-estate).",
+    "youtubeId": "LPV7RNqdEKk",
+    "thumbnail": "https://img.youtube.com/vi/LPV7RNqdEKk/maxresdefault.jpg",
+    "publishedAt": "2026-12-22",
+    "duration": "PT21M48S",
+    "focusKeyword": "godrej 146 noida",
+    "category": "Real Estate",
+    "views": "0 views"
+  },
+  {
     "slug": "prestige-sector-150-noida",
     "title": "Prestige Sector 150 Noida: Good Enough or Not? Which Unit to Buy",
     "description": "Prestige is back in Sector 150. I map every upcoming project in the sector, then judge the 2020 Prestige plan on sizes, density, loading and price.",
