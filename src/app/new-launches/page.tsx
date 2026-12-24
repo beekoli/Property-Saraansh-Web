@@ -8,7 +8,7 @@ export const revalidate = 300; // New launches arrive daily at most.
 
 const FALLBACK_HEADING = 'New Launch Alerts';
 const FALLBACK_INTRO =
-  'Every new residential launch across the Noida corridor — verified RERA filings and freshly advertised projects, with the fine print read for you.';
+  'Every new residential and commercial launch across the Noida corridor — verified RERA filings and freshly advertised projects, with the fine print read for you.';
 const FALLBACK_META_TITLE = 'New Launch Alerts — Noida, Greater Noida & YEIDA | Property Saraansh';
 const FALLBACK_META_DESC =
   'New residential launches across Noida, Greater Noida and the Yamuna Expressway, with RERA numbers, real prices and the fine print most listings leave out.';
